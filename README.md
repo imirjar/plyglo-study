@@ -1,4 +1,4 @@
-# POLIGLOTIM
+# PLYGLO
 
 > Foreign language courses API
 
@@ -8,12 +8,12 @@
 
 ## build from directory
 ```bash
-docker build --tag ghcr.io/imirjar/polyglo-study:latest .
+docker build --tag ghcr.io/imirjar/plyglo-study:latest .
 ```
 
 ## run from GitHub registry
 ```bash
-docker run -d -p 3000:3000 ghcr.io/imirjar/polyglo-study:latest
+docker run -d -p 3000:3000 ghcr.io/imirjar/plyglo-study:latest
 ```
 
 ### With Docker Compose
@@ -34,11 +34,10 @@ Poliglotim API Gateway provides secure access to educational content - courses, 
 
 ## ⚙️ Configuration
 
-| Env Variable | Purpose | Default |
-|--------------|---------|---------|
-| `PORT` | Server port | `3000` |
-| `DB_CONN` | Database connection  | `postgresql://{login}:{password}@{db_host}/{db_name}
-` |
+| Env Variable | Purpose              | Default                                         |
+|--------------|----------------------|-------------------------------------------------|
+| `PORT`       | Server port          | `3000`                                          |
+| `DB_CONN`    | Database connection  | `mongo://{login}:{password}@{db_host}/{db_name}`|
 
 ## 📚 Swagger Docs
 
@@ -55,12 +54,3 @@ This is an open-source project! Contributions welcome.
 - Automatic Docker builds via GitHub Actions
 - Images published to GitHub Container Registry
 - Swagger docs auto-generated from code annotations
-
-
-## 📄 License
-
-MIT © reDBeaver Team
-
----
-
-**Getting Help**: Open an issue or check `/swagger` for API details
