@@ -9,7 +9,7 @@ import (
 	"testing"
 
 	"github.com/gorilla/mux"
-	models "github.com/imirjar/poliglotim-api/internal/domain"
+	models "github.com/imirjar/polyglo-study/internal/domain"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/mock"
 )

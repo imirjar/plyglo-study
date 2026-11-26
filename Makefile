@@ -1,5 +1,5 @@
 # Define project variables
-PROJECT_NAME := poliglotim-api
+PROJECT_NAME := polyglo-study
 GO_FILES := $(shell find . -name '*.go' -print)
 
 .PHONY: docs

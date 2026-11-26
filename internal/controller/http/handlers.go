@@ -5,7 +5,7 @@ import (
 	"net/http"
 
 	"github.com/gorilla/mux"
-	models "github.com/imirjar/poliglotim-api/internal/domain"
+	models "github.com/imirjar/polyglo-study/internal/domain"
 )
 
 // LessonsHandler handles requests to the lessons collection

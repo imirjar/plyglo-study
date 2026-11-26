@@ -5,7 +5,7 @@ import (
 	"fmt"
 	"log"
 
-	models "github.com/imirjar/poliglotim-api/internal/domain"
+	models "github.com/imirjar/polyglo-study/internal/domain"
 	"github.com/jackc/pgx/v5"
 )
 

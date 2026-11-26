@@ -4,7 +4,7 @@ import (
 	"context"
 	"log"
 
-	models "github.com/imirjar/poliglotim-api/internal/domain"
+	models "github.com/imirjar/polyglo-study/internal/domain"
 )
 
 func (s *Service) ReadLessons(ctx context.Context, chapterID string) ([]models.Lesson, error) {

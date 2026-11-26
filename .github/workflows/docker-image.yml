@@ -6,8 +6,8 @@ on:
   workflow_dispatch:
 
 env:
-  DOCKER_CONTAINER_NAME: plyglo-courses-container
-  DOCKER_IMAGE_NAME: plyglo-courses
+  DOCKER_CONTAINER_NAME: polyglo-study-container
+  DOCKER_IMAGE_NAME: polyglo-study
 
 jobs:
   Test:

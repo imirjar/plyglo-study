@@ -8,19 +8,19 @@
 
 ## build from directory
 ```bash
-docker build --tag ghcr.io/imirjar/poliglotim-api:latest .
+docker build --tag ghcr.io/imirjar/polyglo-study:latest .
 ```
 
 ## run from GitHub registry
 ```bash
-docker run -d -p 3000:3000 ghcr.io/imirjar/poliglotim-api:latest
+docker run -d -p 3000:3000 ghcr.io/imirjar/polyglo-study:latest
 ```
 
 ### With Docker Compose
 ```yaml
 services:
   api:
-    image: ghcr.io/imirjar/poliglotim-api:latest
+    image: ghcr.io/imirjar/polyglo-study:latest
     ports: ["3000:3000"]
     environment:
       - PORT=3000

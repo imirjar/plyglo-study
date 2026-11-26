@@ -8,7 +8,7 @@ import (
 	"syscall"
 	"time"
 
-	"github.com/imirjar/poliglotim-api/internal/app"
+	"github.com/imirjar/polyglo-study/internal/app"
 )
 
 // @title Language course API

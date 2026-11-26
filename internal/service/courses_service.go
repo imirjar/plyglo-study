@@ -3,7 +3,7 @@ package service
 import (
 	"context"
 
-	models "github.com/imirjar/poliglotim-api/internal/domain"
+	models "github.com/imirjar/polyglo-study/internal/domain"
 )
 
 func (s *Service) ReadCourses(ctx context.Context) ([]models.Course, error) {

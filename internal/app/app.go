@@ -7,10 +7,10 @@ import (
 
 	// "github.com/alexliesenfeld/health"
 
-	"github.com/imirjar/poliglotim-api/config"
-	server "github.com/imirjar/poliglotim-api/internal/controller/http"
-	service "github.com/imirjar/poliglotim-api/internal/service/study"
-	storage "github.com/imirjar/poliglotim-api/internal/storage/mongo"
+	"github.com/imirjar/polyglo-study/config"
+	server "github.com/imirjar/polyglo-study/internal/controller/http"
+	service "github.com/imirjar/polyglo-study/internal/service"
+	storage "github.com/imirjar/polyglo-study/internal/storage/mongo"
 )
 
 type App struct {

@@ -1,4 +1,4 @@
-module github.com/imirjar/poliglotim-api
+module github.com/imirjar/polyglo-study
 
 go 1.26.1
 

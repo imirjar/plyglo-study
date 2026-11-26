@@ -10,7 +10,7 @@ import (
 
 	"github.com/alexliesenfeld/health"
 	"github.com/gorilla/mux"
-	models "github.com/imirjar/poliglotim-api/internal/domain"
+	models "github.com/imirjar/polyglo-study/internal/domain"
 	"github.com/rs/cors"
 	httpSwagger "github.com/swaggo/http-swagger"
 )
