@@ -108,7 +108,10 @@ type Service interface {
 	// @Success 204
 	DeleteLesson(context.Context, string) error
 
-	// Health(ctx context.Context) error
+	// @Description Check selected options for lesson exercises
+	CheckLesson(context.Context, string, map[string][]string) ([]models.ExerciseCheckResult, error)
+
+	Health(ctx context.Context) error
 }
 
 //type Service interface {
@@ -129,7 +132,7 @@ func (srv *HttpServer) HealthHandler() http.HandlerFunc {
 		health.WithCheck(health.Check{
 			Name:    "postgres",
 			Timeout: 2 * time.Second,
-			// Check:   srv.Service.Health,
+			Check:   srv.Service.Health,
 		}),
 	)
 
@@ -160,6 +163,7 @@ func WithServer(port string) func(*HttpServer) {
 		// Lesson routes
 		router.Handle("/lessons", srv.LessonsHandler()).Methods("GET", "POST")
 		router.Handle("/lessons/{lesson_id}", srv.LessonHandler()).Methods("GET", "PUT", "DELETE")
+		router.Handle("/lessons/{lesson_id}/check", srv.LessonCheckHandler()).Methods("POST")
 
 		// Swagger documentation endpoint
 		router.PathPrefix("/swagger/").Handler(httpSwagger.WrapHandler)

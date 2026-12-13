@@ -8,7 +8,7 @@ import (
 	models "github.com/imirjar/polyglo-study/internal/domain"
 )
 
-// LessonsHandler handles requests to the lessons collection
+// LessonsHandler handles requests to the lessons collection.
 // @Summary Manage lessons collection
 // @Description GET - returns list of lessons (filtered by chapter_id), POST - creates a new lesson
 // @Tags lessons

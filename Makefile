@@ -4,7 +4,7 @@ GO_FILES := $(shell find . -name '*.go' -print)
 
 .PHONY: docs
 docs:
-	swag init -g internal/gateway/http/server.go -o docs/
+	swag init -g internal/controller/http/server.go -o docs/
 
 # Default target: build the application
 .PHONY: all

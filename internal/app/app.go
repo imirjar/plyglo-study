@@ -10,7 +10,7 @@ import (
 	"github.com/imirjar/polyglo-study/config"
 	server "github.com/imirjar/polyglo-study/internal/controller/http"
 	service "github.com/imirjar/polyglo-study/internal/service"
-	storage "github.com/imirjar/polyglo-study/internal/storage/mongo"
+	storage "github.com/imirjar/polyglo-study/internal/storage/postgres"
 )
 
 type App struct {
