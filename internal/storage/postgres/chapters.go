@@ -92,7 +92,7 @@ func (s *Storage) SelectChapter(ctx context.Context, chapterID string) (models.C
 	)
 	if err != nil {
 		if errors.Is(err, pgx.ErrNoRows) {
-			return models.Chapter{}, fmt.Errorf("chapter with id %s not found", chapterID)
+			return models.Chapter{}, fmt.Errorf("chapter with id %s not found: %w", chapterID, pgx.ErrNoRows)
 		}
 		return models.Chapter{}, fmt.Errorf("select chapter: %w", err)
 	}

@@ -81,7 +81,7 @@ func (s *Storage) SelectCourse(ctx context.Context, courseID string) (models.Cou
 	)
 	if err != nil {
 		if errors.Is(err, pgx.ErrNoRows) {
-			return models.Course{}, fmt.Errorf("course with id %s not found", courseID)
+			return models.Course{}, fmt.Errorf("course with id %s not found: %w", courseID, pgx.ErrNoRows)
 		}
 		return models.Course{}, fmt.Errorf("select course: %w", err)
 	}

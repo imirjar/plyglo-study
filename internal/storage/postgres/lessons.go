@@ -104,7 +104,7 @@ func (s *Storage) SelectLesson(ctx context.Context, lessonID string) (models.Les
 	)
 	if err != nil {
 		if errors.Is(err, pgx.ErrNoRows) {
-			return models.Lesson{}, fmt.Errorf("lesson with id %s not found", lessonID)
+			return models.Lesson{}, fmt.Errorf("lesson with id %s not found: %w", lessonID, pgx.ErrNoRows)
 		}
 		return models.Lesson{}, fmt.Errorf("select lesson: %w", err)
 	}
