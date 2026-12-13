@@ -6,9 +6,7 @@ import (
 	"log"
 	"net/http"
 	"net/url"
-	"time"
 
-	"github.com/alexliesenfeld/health"
 	"github.com/gorilla/mux"
 	models "github.com/imirjar/polyglo-study/internal/domain"
 	"github.com/rs/cors"
@@ -114,29 +112,10 @@ type Service interface {
 	Health(ctx context.Context) error
 }
 
-//type Service interface {
-//	StudyService
-//	ProgressService
-//	TestService
-// }
-
 // ErrorResponse represents an error message returned to the client
 type ErrorResponse struct {
 	Error string `json:"error" example:"error description"`
 	Code  int    `json:"code,omitempty" example:"400"`
-}
-
-func (srv *HttpServer) HealthHandler() http.HandlerFunc {
-	h := health.NewChecker(
-		health.WithTimeout(5*time.Second),
-		health.WithCheck(health.Check{
-			Name:    "postgres",
-			Timeout: 2 * time.Second,
-			Check:   srv.Service.Health,
-		}),
-	)
-
-	return health.NewHandler(h)
 }
 
 func WithService(service Service) func(*HttpServer) {
@@ -144,8 +123,6 @@ func WithService(service Service) func(*HttpServer) {
 		s.Service = service
 	}
 }
-
-// ... остальной код без изменений ...
 
 func WithServer(port string) func(*HttpServer) {
 
