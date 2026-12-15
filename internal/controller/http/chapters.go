@@ -20,7 +20,6 @@ import (
 // @Success 201 {object} models.Chapter "Created chapter"
 // @Failure 400 {object} ErrorResponse "Invalid request format"
 // @Failure 500 {object} ErrorResponse "Internal server error"
-// @Security BearerAuth
 // @Router /chapters [get]
 // @Router /chapters [post]
 func (srv *HttpServer) ChaptersHandler() http.HandlerFunc {
@@ -82,7 +81,6 @@ func (srv *HttpServer) ChaptersHandler() http.HandlerFunc {
 // @Success 204 "Chapter successfully deleted"
 // @Failure 400 {object} ErrorResponse "Invalid request format"
 // @Failure 500 {object} ErrorResponse "Internal server error"
-// @Security BearerAuth
 // @Router /chapters/{chapter_id} [get]
 // @Router /chapters/{chapter_id} [put]
 // @Router /chapters/{chapter_id} [delete]

@@ -19,7 +19,6 @@ import (
 // @Success 201 {object} models.Course "Created course"
 // @Failure 400 {object} ErrorResponse "Invalid request format"
 // @Failure 500 {object} ErrorResponse "Internal server error"
-// @Security BearerAuth
 // @Router /courses [get]
 // @Router /courses [post]
 func (srv *HttpServer) CoursesHandler() http.HandlerFunc {
@@ -78,7 +77,6 @@ func (srv *HttpServer) CoursesHandler() http.HandlerFunc {
 // @Success 204 "Course successfully deleted"
 // @Failure 400 {object} ErrorResponse "Invalid request format"
 // @Failure 500 {object} ErrorResponse "Internal server error"
-// @Security BearerAuth
 // @Router /courses/{course_id} [get]
 // @Router /courses/{course_id} [put]
 // @Router /courses/{course_id} [delete]

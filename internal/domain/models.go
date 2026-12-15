@@ -28,8 +28,8 @@ type Lesson struct {
 	Chapter       string          `json:"chapter_id,omitempty"`
 	Title         string          `json:"title"`
 	Text          string          `json:"text,omitempty"`
-	Content       json.RawMessage `json:"content,omitempty"`
-	Solutions     json.RawMessage `json:"-"`
+	Content       json.RawMessage `json:"content,omitempty" swaggertype:"object"`
+	Solutions     json.RawMessage `json:"-" swaggertype:"object"`
 	SchemaVersion int             `json:"schema_version,omitempty"`
 	Updated       time.Time       `json:"updated"`
 	Position      int             `json:"position,omitempty"`

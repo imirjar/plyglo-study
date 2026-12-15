@@ -16,3 +16,13 @@ type ExerciseCheckResult struct {
 	Correct    bool     `json:"correct"`
 	Selected   []string `json:"selected,omitempty"`
 }
+
+// LessonCheckRequest is the body for POST /lessons/{lesson_id}/check.
+type LessonCheckRequest struct {
+	Answers map[string][]string `json:"answers"`
+}
+
+// LessonCheckResponse is returned by POST /lessons/{lesson_id}/check.
+type LessonCheckResponse struct {
+	Results []ExerciseCheckResult `json:"results"`
+}

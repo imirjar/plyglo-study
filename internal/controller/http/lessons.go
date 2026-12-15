@@ -20,7 +20,6 @@ import (
 // @Success 201 {object} models.Lesson "Created lesson"
 // @Failure 400 {object} ErrorResponse "Invalid request format"
 // @Failure 500 {object} ErrorResponse "Internal server error"
-// @Security BearerAuth
 // @Router /lessons [get]
 // @Router /lessons [post]
 func (srv *HttpServer) LessonsHandler() http.HandlerFunc {
@@ -83,7 +82,6 @@ func (srv *HttpServer) LessonsHandler() http.HandlerFunc {
 // @Failure 400 {object} ErrorResponse "Invalid request format"
 // @Failure 404 {object} ErrorResponse "Lesson not found"
 // @Failure 500 {object} ErrorResponse "Internal server error"
-// @Security BearerAuth
 // @Router /lessons/{lesson_id} [get]
 // @Router /lessons/{lesson_id} [put]
 // @Router /lessons/{lesson_id} [delete]

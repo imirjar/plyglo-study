@@ -31,7 +31,7 @@ func TestLessonCheckHandler_POST(t *testing.T) {
 
 	mockService.On("CheckLesson", mock.Anything, "1", answers).Return(expected, nil)
 
-	body, _ := json.Marshal(lessonCheckRequest{Answers: answers})
+	body, _ := json.Marshal(models.LessonCheckRequest{Answers: answers})
 	req := httptest.NewRequest("POST", "/lessons/1/check", bytes.NewReader(body))
 	req = mux.SetURLVars(req, map[string]string{"lesson_id": "1"})
 	w := httptest.NewRecorder()
@@ -40,7 +40,7 @@ func TestLessonCheckHandler_POST(t *testing.T) {
 
 	assert.Equal(t, http.StatusOK, w.Code)
 
-	var response lessonCheckResponse
+	var response models.LessonCheckResponse
 	err := json.NewDecoder(w.Body).Decode(&response)
 	assert.NoError(t, err)
 	assert.Equal(t, expected, response.Results)
@@ -56,7 +56,7 @@ func TestLessonCheckHandler_InvalidAnswers(t *testing.T) {
 	mockService.On("CheckLesson", mock.Anything, "1", answers).
 		Return([]models.ExerciseCheckResult(nil), servicepkg.ErrInvalidAnswers)
 
-	body, _ := json.Marshal(lessonCheckRequest{Answers: answers})
+	body, _ := json.Marshal(models.LessonCheckRequest{Answers: answers})
 	req := httptest.NewRequest("POST", "/lessons/1/check", bytes.NewReader(body))
 	req = mux.SetURLVars(req, map[string]string{"lesson_id": "1"})
 	w := httptest.NewRecorder()

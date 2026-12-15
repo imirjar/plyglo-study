@@ -99,8 +99,10 @@ Content-Type: application/json
 
 Interactive API documentation available at:
 ```
-http://localhost:3000/swagger/
+http://localhost:6060/swagger/
 ```
+
+`GET /` redirects to the Swagger UI. To regenerate the docs locally, run `make docs` (requires the `swag` CLI).
 
 ## 🛠 For Developers
 
