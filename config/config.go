@@ -9,8 +9,8 @@ import (
 )
 
 type Config struct {
-	Port   string `env:"PORT"`
-	DBConn string `env:"DB_CONN"`
+	Port   string `env:"PORT" envDefault:":6060"`
+	DBConn string `env:"DB_CONN" envDefault:"postgresql://plyglo:plyglo@localhost:5432/plyglo?sslmode=disable"`
 }
 
 func New() *Config {
@@ -39,8 +39,8 @@ func (cfg *Config) readEnv() error {
 
 func (cfg *Config) readFlags() error {
 	fs := flag.NewFlagSet("plyglo-study", flag.ContinueOnError)
-	fs.StringVar(&cfg.Port, "port", cfg.Port, "server port")
-	fs.StringVar(&cfg.DBConn, "db-conn", cfg.DBConn, "database connection string")
+	fs.StringVar(&cfg.Port, "p", cfg.Port, "server port")
+	fs.StringVar(&cfg.DBConn, "b", cfg.DBConn, "database connection string")
 
 	err := fs.Parse(os.Args[1:])
 	if err != nil {

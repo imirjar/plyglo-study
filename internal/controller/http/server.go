@@ -6,6 +6,7 @@ import (
 	"log"
 	"net/http"
 	"net/url"
+	"strings"
 
 	"github.com/gorilla/mux"
 	_ "github.com/imirjar/polyglo-study/docs"
@@ -147,8 +148,13 @@ func WithServer(port string) func(*HttpServer) {
 			MaxAge:           300,
 		})
 
+		addr := port
+		if !strings.HasPrefix(addr, ":") {
+			addr = fmt.Sprintf(":%s", addr)
+		}
+
 		srv.server = &http.Server{
-			Addr:    fmt.Sprintf(":%s", port),
+			Addr:    addr,
 			Handler: c.Handler(router),
 		}
 	}
