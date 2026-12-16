@@ -4,6 +4,22 @@
 
 ## 🚀 Quick Start
 
+### Local development (Docker Compose)
+
+```bash
+cd apps/plyglo-study
+docker compose up -d --build
+```
+
+This starts PostgreSQL, applies `infrastructure/plyglo-backend/seed.sql`, and runs the API on `http://localhost:6060`.
+
+Reset the local database with:
+
+```bash
+docker compose down -v
+docker compose up -d --build
+```
+
 ### With Docker
 
 ## build from directory
