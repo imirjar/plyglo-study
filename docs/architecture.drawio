@@ -22,7 +22,7 @@
         <mxCell id="Cv4IMZdORfGWqiB5ryDP-3" parent="1" style="rounded=1;whiteSpace=wrap;html=1;roundedPerimeter=1;" value="Postgres" vertex="1">
           <mxGeometry height="60" width="120" x="680" y="210" as="geometry" />
         </mxCell>
-        <mxCell id="Cv4IMZdORfGWqiB5ryDP-4" parent="1" style="rounded=1;whiteSpace=wrap;html=1;roundedPerimeter=1;" value="Mongo" vertex="1">
+        <mxCell id="Cv4IMZdORfGWqiB5ryDP-4" parent="1" style="rounded=1;whiteSpace=wrap;html=1;roundedPerimeter=1;" value="Postgres" vertex="1">
           <mxGeometry height="60" width="120" x="680" y="290" as="geometry" />
         </mxCell>
         <mxCell id="Cv4IMZdORfGWqiB5ryDP-23" edge="1" parent="1" source="Cv4IMZdORfGWqiB5ryDP-12" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=1;exitY=0.5;exitDx=0;exitDy=0;defaultLabelBackgroundColor=page;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" target="Cv4IMZdORfGWqiB5ryDP-1">

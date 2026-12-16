@@ -6,10 +6,10 @@ import (
 	"log"
 	"net/http"
 	"net/url"
-	"time"
+	"strings"
 
-	"github.com/alexliesenfeld/health"
 	"github.com/gorilla/mux"
+	_ "github.com/imirjar/polyglo-study/docs"
 	models "github.com/imirjar/polyglo-study/internal/domain"
 	"github.com/rs/cors"
 	httpSwagger "github.com/swaggo/http-swagger"
@@ -25,7 +25,6 @@ import (
 // @license.name MIT
 // @license.url https://opensource.org/licenses/MIT
 
-// @host localhost:8080
 // @BasePath /
 type HttpServer struct {
 	Port    string
@@ -53,87 +52,40 @@ func (srv *HttpServer) Stop(ctx context.Context) error {
 	return srv.server.Shutdown(ctx)
 }
 
-// Service defines the interface for business logic operations
-// All methods handle CRUD operations for courses, chapters, and lessons
+// Service defines the interface for business logic operations.
+// All methods handle CRUD operations for courses, chapters, and lessons.
 type Service interface {
 	// Course operations
-	// @Description Get all courses
 	ReadCourses(context.Context) ([]models.Course, error)
-
-	// @Description Create a new course
-	// @Success 201
 	CreateCourse(context.Context, models.Course) (models.Course, error)
-
-	// @Description Update an existing course
 	UpdateCourse(context.Context, models.Course) (models.Course, error)
-
-	// @Description Get a specific course by ID
 	ReadCourse(context.Context, string) (models.Course, error)
-
-	// @Description Delete a course by ID
-	// @Success 204
 	DeleteCourse(context.Context, string) error
 
 	// Chapter operations
-	// @Description Get all chapters (optionally filtered by course_id)
 	ReadChapters(context.Context, string) ([]models.Chapter, error)
-
-	// @Description Create a new chapter
 	CreateChapter(context.Context, models.Chapter) (models.Chapter, error)
-
-	// @Description Update an existing chapter
 	UpdateChapter(context.Context, models.Chapter) (models.Chapter, error)
-
-	// @Description Get a specific chapter by ID
 	ReadChapter(context.Context, string) (models.Chapter, error)
-
-	// @Description Delete a chapter by ID
-	// @Success 204
 	DeleteChapter(context.Context, string) error
 
 	// Lesson operations
-	// @Description Get all lessons (optionally filtered by chapter_id)
 	ReadLessons(context.Context, string) ([]models.Lesson, error)
-
-	// @Description Create a new lesson
 	CreateLesson(context.Context, models.Lesson) (models.Lesson, error)
-
-	// @Description Update an existing lesson
 	UpdateLesson(context.Context, models.Lesson) (models.Lesson, error)
-
-	// @Description Get a specific lesson by ID
 	ReadLesson(context.Context, string) (models.Lesson, error)
-
-	// @Description Delete a lesson by ID
-	// @Success 204
 	DeleteLesson(context.Context, string) error
 
-	// Health(ctx context.Context) error
-}
+	// CheckLesson checks selected exercise options.
+	CheckLesson(context.Context, string, map[string][]string) ([]models.ExerciseCheckResult, error)
 
-//type Service interface {
-//	StudyService
-//	ProgressService
-//	TestService
-// }
+	Health(ctx context.Context) error
+}
 
 // ErrorResponse represents an error message returned to the client
 type ErrorResponse struct {
 	Error string `json:"error" example:"error description"`
 	Code  int    `json:"code,omitempty" example:"400"`
-}
-
-func (srv *HttpServer) HealthHandler() http.HandlerFunc {
-	h := health.NewChecker(
-		health.WithTimeout(5*time.Second),
-		health.WithCheck(health.Check{
-			Name:    "postgres",
-			Timeout: 2 * time.Second,
-			// Check:   srv.Service.Health,
-		}),
-	)
-
-	return health.NewHandler(h)
 }
 
 func WithService(service Service) func(*HttpServer) {
@@ -142,10 +94,7 @@ func WithService(service Service) func(*HttpServer) {
 	}
 }
 
-// ... остальной код без изменений ...
-
 func WithServer(port string) func(*HttpServer) {
-
 	return func(srv *HttpServer) {
 		router := mux.NewRouter()
 
@@ -160,9 +109,13 @@ func WithServer(port string) func(*HttpServer) {
 		// Lesson routes
 		router.Handle("/lessons", srv.LessonsHandler()).Methods("GET", "POST")
 		router.Handle("/lessons/{lesson_id}", srv.LessonHandler()).Methods("GET", "PUT", "DELETE")
+		router.Handle("/lessons/{lesson_id}/check", srv.LessonCheckHandler()).Methods("POST")
 
 		// Swagger documentation endpoint
 		router.PathPrefix("/swagger/").Handler(httpSwagger.WrapHandler)
+		router.HandleFunc("/", func(w http.ResponseWriter, r *http.Request) {
+			http.Redirect(w, r, "/swagger/index.html", http.StatusFound)
+		}).Methods("GET")
 
 		router.Handle("/health", srv.HealthHandler())
 
@@ -195,8 +148,13 @@ func WithServer(port string) func(*HttpServer) {
 			MaxAge:           300,
 		})
 
+		addr := port
+		if !strings.HasPrefix(addr, ":") {
+			addr = fmt.Sprintf(":%s", addr)
+		}
+
 		srv.server = &http.Server{
-			Addr:    fmt.Sprintf(":%s", port),
+			Addr:    addr,
 			Handler: c.Handler(router),
 		}
 	}

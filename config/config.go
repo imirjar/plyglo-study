@@ -1,22 +1,27 @@
 package config
 
 import (
+	"flag"
 	"log"
+	"os"
 
 	"github.com/caarlos0/env/v11"
 )
 
 type Config struct {
-	Port   string `env:"PORT"`
+	Port   string `env:"PORT" envDefault:":6060"`
 	DBConn string `env:"DB_CONN"`
 }
 
 func New() *Config {
 	cfg := Config{}
 
-	// Всегда читаем переменные окружения (перезаписывают файл)
-	err := cfg.readEnv()
-	if err != nil {
+	if err := cfg.readEnv(); err != nil {
+		log.Print(err)
+		return nil
+	}
+
+	if err := cfg.readFlags(); err != nil {
 		log.Print(err)
 		return nil
 	}
@@ -30,19 +35,17 @@ func (cfg *Config) readEnv() error {
 		log.Printf("%+v\n", err)
 	}
 	return err
-
 }
 
-// type dbConn struct {
-// 	string
-// }
+func (cfg *Config) readFlags() error {
+	fs := flag.NewFlagSet("plyglo-study", flag.ContinueOnError)
+	fs.StringVar(&cfg.Port, "p", cfg.Port, "server port")
+	fs.StringVar(&cfg.Port, "port", cfg.Port, "server port")
+	fs.StringVar(&cfg.DBConn, "db", cfg.DBConn, "database connection string")
 
-// func (c *dbConn) Schema() string {
-// 	parsedURL, err := url.Parse(strings.TrimSpace(c.string))
-// 	if err != nil {
-// 		return ""
-// 	}
-
-// 	// in upper case to match URL scheme format
-// 	return strings.ToLower(parsedURL.Scheme)
-// }
+	err := fs.Parse(os.Args[1:])
+	if err != nil {
+		log.Printf("%+v\n", err)
+	}
+	return err
+}

@@ -2,6 +2,7 @@ package service
 
 import (
 	"context"
+	"fmt"
 
 	models "github.com/imirjar/polyglo-study/internal/domain"
 )
@@ -27,6 +28,8 @@ func WithStorage(storage Storage) func(*Service) {
 }
 
 type Storage interface {
+	Ping(context.Context) error
+
 	SelectCourses(context.Context) ([]models.Course, error)
 	SelectCourse(context.Context, string) (models.Course, error)
 	InsertCourse(context.Context, models.Course) (models.Course, error)
@@ -44,13 +47,11 @@ type Storage interface {
 	InsertLesson(context.Context, models.Lesson) (models.Lesson, error)
 	UpdateLesson(context.Context, models.Lesson) (models.Lesson, error)
 	DeleteLesson(context.Context, string) error
-
-	// Ping(context.Context) error
 }
 
-// func (s *Service) Health(ctx context.Context) error {
-// 	if s.Storage == nil {
-// 		return fmt.Errorf("storage not initialized")
-// 	}
-// 	return s.Storage.Ping(ctx)
-// }
+func (s *Service) Health(ctx context.Context) error {
+	if s.Storage == nil {
+		return fmt.Errorf("storage not initialized")
+	}
+	return s.Storage.Ping(ctx)
+}

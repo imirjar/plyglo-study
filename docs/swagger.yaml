@@ -1,6 +1,6 @@
 basePath: /
 definitions:
-  http.ErrorResponse:
+  controller.ErrorResponse:
     properties:
       code:
         example: 400
@@ -39,12 +39,29 @@ definitions:
       updated:
         type: string
     type: object
+  models.ExerciseCheckResult:
+    properties:
+      correct:
+        type: boolean
+      exercise_id:
+        type: string
+      selected:
+        items:
+          type: string
+        type: array
+    type: object
   models.Lesson:
     properties:
       chapter_id:
         type: string
+      content:
+        type: object
       id:
         type: string
+      position:
+        type: integer
+      schema_version:
+        type: integer
       text:
         type: string
       title:
@@ -52,12 +69,27 @@ definitions:
       updated:
         type: string
     type: object
-host: localhost:8080
+  models.LessonCheckRequest:
+    properties:
+      answers:
+        additionalProperties:
+          items:
+            type: string
+          type: array
+        type: object
+    type: object
+  models.LessonCheckResponse:
+    properties:
+      results:
+        items:
+          $ref: '#/definitions/models.ExerciseCheckResult'
+        type: array
+    type: object
 info:
   contact:
     email: azadorov1234@gmail.com
     name: Artem Zadorov
-  description: Get a specific lesson by ID
+  description: API for the educational platform
   license:
     name: MIT
     url: https://opensource.org/licenses/MIT
@@ -96,13 +128,11 @@ paths:
         "400":
           description: Invalid request format
           schema:
-            $ref: '#/definitions/http.ErrorResponse'
+            $ref: '#/definitions/controller.ErrorResponse'
         "500":
           description: Internal server error
           schema:
-            $ref: '#/definitions/http.ErrorResponse'
-      security:
-      - BearerAuth: []
+            $ref: '#/definitions/controller.ErrorResponse'
       summary: Manage chapters collection
       tags:
       - chapters
@@ -137,13 +167,11 @@ paths:
         "400":
           description: Invalid request format
           schema:
-            $ref: '#/definitions/http.ErrorResponse'
+            $ref: '#/definitions/controller.ErrorResponse'
         "500":
           description: Internal server error
           schema:
-            $ref: '#/definitions/http.ErrorResponse'
-      security:
-      - BearerAuth: []
+            $ref: '#/definitions/controller.ErrorResponse'
       summary: Manage chapters collection
       tags:
       - chapters
@@ -180,13 +208,11 @@ paths:
         "400":
           description: Invalid request format
           schema:
-            $ref: '#/definitions/http.ErrorResponse'
+            $ref: '#/definitions/controller.ErrorResponse'
         "500":
           description: Internal server error
           schema:
-            $ref: '#/definitions/http.ErrorResponse'
-      security:
-      - BearerAuth: []
+            $ref: '#/definitions/controller.ErrorResponse'
       summary: Manage chapter by ID
       tags:
       - chapters
@@ -222,13 +248,11 @@ paths:
         "400":
           description: Invalid request format
           schema:
-            $ref: '#/definitions/http.ErrorResponse'
+            $ref: '#/definitions/controller.ErrorResponse'
         "500":
           description: Internal server error
           schema:
-            $ref: '#/definitions/http.ErrorResponse'
-      security:
-      - BearerAuth: []
+            $ref: '#/definitions/controller.ErrorResponse'
       summary: Manage chapter by ID
       tags:
       - chapters
@@ -264,13 +288,11 @@ paths:
         "400":
           description: Invalid request format
           schema:
-            $ref: '#/definitions/http.ErrorResponse'
+            $ref: '#/definitions/controller.ErrorResponse'
         "500":
           description: Internal server error
           schema:
-            $ref: '#/definitions/http.ErrorResponse'
-      security:
-      - BearerAuth: []
+            $ref: '#/definitions/controller.ErrorResponse'
       summary: Manage chapter by ID
       tags:
       - chapters
@@ -301,13 +323,11 @@ paths:
         "400":
           description: Invalid request format
           schema:
-            $ref: '#/definitions/http.ErrorResponse'
+            $ref: '#/definitions/controller.ErrorResponse'
         "500":
           description: Internal server error
           schema:
-            $ref: '#/definitions/http.ErrorResponse'
-      security:
-      - BearerAuth: []
+            $ref: '#/definitions/controller.ErrorResponse'
       summary: Manage courses collection
       tags:
       - courses
@@ -337,13 +357,11 @@ paths:
         "400":
           description: Invalid request format
           schema:
-            $ref: '#/definitions/http.ErrorResponse'
+            $ref: '#/definitions/controller.ErrorResponse'
         "500":
           description: Internal server error
           schema:
-            $ref: '#/definitions/http.ErrorResponse'
-      security:
-      - BearerAuth: []
+            $ref: '#/definitions/controller.ErrorResponse'
       summary: Manage courses collection
       tags:
       - courses
@@ -380,13 +398,11 @@ paths:
         "400":
           description: Invalid request format
           schema:
-            $ref: '#/definitions/http.ErrorResponse'
+            $ref: '#/definitions/controller.ErrorResponse'
         "500":
           description: Internal server error
           schema:
-            $ref: '#/definitions/http.ErrorResponse'
-      security:
-      - BearerAuth: []
+            $ref: '#/definitions/controller.ErrorResponse'
       summary: Manage course by ID
       tags:
       - courses
@@ -422,13 +438,11 @@ paths:
         "400":
           description: Invalid request format
           schema:
-            $ref: '#/definitions/http.ErrorResponse'
+            $ref: '#/definitions/controller.ErrorResponse'
         "500":
           description: Internal server error
           schema:
-            $ref: '#/definitions/http.ErrorResponse'
-      security:
-      - BearerAuth: []
+            $ref: '#/definitions/controller.ErrorResponse'
       summary: Manage course by ID
       tags:
       - courses
@@ -464,13 +478,11 @@ paths:
         "400":
           description: Invalid request format
           schema:
-            $ref: '#/definitions/http.ErrorResponse'
+            $ref: '#/definitions/controller.ErrorResponse'
         "500":
           description: Internal server error
           schema:
-            $ref: '#/definitions/http.ErrorResponse'
-      security:
-      - BearerAuth: []
+            $ref: '#/definitions/controller.ErrorResponse'
       summary: Manage course by ID
       tags:
       - courses
@@ -506,13 +518,11 @@ paths:
         "400":
           description: Invalid request format
           schema:
-            $ref: '#/definitions/http.ErrorResponse'
+            $ref: '#/definitions/controller.ErrorResponse'
         "500":
           description: Internal server error
           schema:
-            $ref: '#/definitions/http.ErrorResponse'
-      security:
-      - BearerAuth: []
+            $ref: '#/definitions/controller.ErrorResponse'
       summary: Manage lessons collection
       tags:
       - lessons
@@ -547,13 +557,11 @@ paths:
         "400":
           description: Invalid request format
           schema:
-            $ref: '#/definitions/http.ErrorResponse'
+            $ref: '#/definitions/controller.ErrorResponse'
         "500":
           description: Internal server error
           schema:
-            $ref: '#/definitions/http.ErrorResponse'
-      security:
-      - BearerAuth: []
+            $ref: '#/definitions/controller.ErrorResponse'
       summary: Manage lessons collection
       tags:
       - lessons
@@ -590,17 +598,15 @@ paths:
         "400":
           description: Invalid request format
           schema:
-            $ref: '#/definitions/http.ErrorResponse'
+            $ref: '#/definitions/controller.ErrorResponse'
         "404":
           description: Lesson not found
           schema:
-            $ref: '#/definitions/http.ErrorResponse'
+            $ref: '#/definitions/controller.ErrorResponse'
         "500":
           description: Internal server error
           schema:
-            $ref: '#/definitions/http.ErrorResponse'
-      security:
-      - BearerAuth: []
+            $ref: '#/definitions/controller.ErrorResponse'
       summary: Manage lesson by ID
       tags:
       - lessons
@@ -636,17 +642,15 @@ paths:
         "400":
           description: Invalid request format
           schema:
-            $ref: '#/definitions/http.ErrorResponse'
+            $ref: '#/definitions/controller.ErrorResponse'
         "404":
           description: Lesson not found
           schema:
-            $ref: '#/definitions/http.ErrorResponse'
+            $ref: '#/definitions/controller.ErrorResponse'
         "500":
           description: Internal server error
           schema:
-            $ref: '#/definitions/http.ErrorResponse'
-      security:
-      - BearerAuth: []
+            $ref: '#/definitions/controller.ErrorResponse'
       summary: Manage lesson by ID
       tags:
       - lessons
@@ -682,18 +686,52 @@ paths:
         "400":
           description: Invalid request format
           schema:
-            $ref: '#/definitions/http.ErrorResponse'
+            $ref: '#/definitions/controller.ErrorResponse'
         "404":
           description: Lesson not found
           schema:
-            $ref: '#/definitions/http.ErrorResponse'
+            $ref: '#/definitions/controller.ErrorResponse'
         "500":
           description: Internal server error
           schema:
-            $ref: '#/definitions/http.ErrorResponse'
-      security:
-      - BearerAuth: []
+            $ref: '#/definitions/controller.ErrorResponse'
       summary: Manage lesson by ID
+      tags:
+      - lessons
+  /lessons/{lesson_id}/check:
+    post:
+      consumes:
+      - application/json
+      description: Checks selected option IDs for a lesson's exercises. Correct answers
+        are not returned.
+      parameters:
+      - description: Lesson ID
+        in: path
+        name: lesson_id
+        required: true
+        type: string
+      - description: Selected option IDs by exercise
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/models.LessonCheckRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/models.LessonCheckResponse'
+        "400":
+          description: Invalid request format
+          schema:
+            $ref: '#/definitions/controller.ErrorResponse'
+        "500":
+          description: Internal server error
+          schema:
+            $ref: '#/definitions/controller.ErrorResponse'
+      summary: Check lesson exercises
       tags:
       - lessons
 swagger: "2.0"
