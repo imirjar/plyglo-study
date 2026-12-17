@@ -33,7 +33,7 @@ func New() *App {
 
 	storage := storage.New(config.DBConn)
 	service := service.New(service.WithStorage(storage))
-	server := server.New(server.WithServer(config.Port), server.WithService(service))
+	server := server.New(server.WithService(service), server.WithServer(config.Port))
 
 	return &App{
 		server:  server,
