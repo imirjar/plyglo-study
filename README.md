@@ -11,7 +11,7 @@ cd apps/plyglo-study
 docker compose up -d --build
 ```
 
-This starts PostgreSQL, applies `infrastructure/plyglo-backend/seed.sql`, and runs the API on `http://localhost:6060`.
+This starts PostgreSQL, applies `infrastructure/plyglo-backend/db/seed.sql`, and runs the API on `http://localhost:6060`.
 
 Reset the local database with:
 
