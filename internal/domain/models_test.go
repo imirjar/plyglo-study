@@ -6,43 +6,45 @@ import (
 	"testing"
 )
 
-func TestLessonJSONHidesSolutions(t *testing.T) {
-	lesson := Lesson{
-		ID:        "lesson-1",
-		Content:   json.RawMessage(`{"exercises":[]}`),
-		Solutions: json.RawMessage(`{"ex-1":{"type":"single_choice","correct":["a"]}}`),
+func TestExerciseJSONHidesAnswers(t *testing.T) {
+	exercise := Exercise{
+		ID:      "ex-1",
+		Lesson:  "lesson-1",
+		Data:    []string{"I ___ Lira.", "am", "is", "are"},
+		Answers: []string{"secret-answer"},
 	}
 
-	data, err := json.Marshal(lesson)
+	data, err := json.Marshal(exercise)
 	if err != nil {
-		t.Fatalf("marshal lesson: %v", err)
+		t.Fatalf("marshal exercise: %v", err)
 	}
 
-	if strings.Contains(string(data), "solutions") {
-		t.Fatalf("solutions leaked into response: %s", data)
+	if strings.Contains(string(data), "answers") || strings.Contains(string(data), `"secret-answer"`) {
+		t.Fatalf("answers leaked into response: %s", data)
 	}
-	if !strings.Contains(string(data), "content") {
-		t.Fatalf("content missing from response: %s", data)
+	if !strings.Contains(string(data), `"data"`) {
+		t.Fatalf("data missing from response: %s", data)
 	}
 }
 
-func TestLessonJSONAcceptsSolutions(t *testing.T) {
-	var lesson Lesson
+func TestExerciseJSONAcceptsAnswers(t *testing.T) {
+	var exercise Exercise
 
 	data := []byte(`{
-		"id": "lesson-1",
-		"content": {"exercises": []},
-		"solutions": {"ex-1": {"type": "single_choice", "correct": ["a"]}}
+		"id": "ex-1",
+		"lesson_id": "lesson-1",
+		"data": ["I ___ Lira.", "am", "is", "are"],
+		"answers": ["am"]
 	}`)
 
-	if err := json.Unmarshal(data, &lesson); err != nil {
-		t.Fatalf("unmarshal lesson: %v", err)
+	if err := json.Unmarshal(data, &exercise); err != nil {
+		t.Fatalf("unmarshal exercise: %v", err)
 	}
 
-	if len(lesson.Solutions) == 0 {
-		t.Fatal("solutions were not unmarshalled")
+	if len(exercise.Answers) != 1 || exercise.Answers[0] != "am" {
+		t.Fatalf("unexpected answers: %#v", exercise.Answers)
 	}
-	if !strings.Contains(string(lesson.Solutions), `"correct"`) {
-		t.Fatalf("unexpected solutions: %s", lesson.Solutions)
+	if len(exercise.Data) != 4 {
+		t.Fatalf("unexpected data: %#v", exercise.Data)
 	}
 }

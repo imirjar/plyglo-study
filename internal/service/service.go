@@ -2,9 +2,15 @@ package service
 
 import (
 	"context"
+	"errors"
 	"fmt"
 
 	models "github.com/imirjar/polyglo-study/internal/domain"
+)
+
+var (
+	ErrNotFound     = errors.New("not found")
+	ErrInvalidInput = errors.New("invalid input")
 )
 
 func New(opts ...func(*Service)) *Service {
@@ -47,6 +53,13 @@ type Storage interface {
 	InsertLesson(context.Context, models.Lesson) (models.Lesson, error)
 	UpdateLesson(context.Context, models.Lesson) (models.Lesson, error)
 	DeleteLesson(context.Context, string) error
+
+	SelectExercises(context.Context, string) ([]models.Exercise, error)
+	SelectExercise(context.Context, string) (models.Exercise, error)
+	SelectExerciseWithAnswers(context.Context, string) (models.Exercise, error)
+	InsertExercise(context.Context, models.Exercise) (models.Exercise, error)
+	UpdateExercise(context.Context, models.Exercise) (models.Exercise, error)
+	DeleteExercise(context.Context, string) error
 }
 
 func (s *Service) Health(ctx context.Context) error {

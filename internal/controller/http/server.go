@@ -76,8 +76,15 @@ type Service interface {
 	ReadLesson(context.Context, string) (models.Lesson, error)
 	DeleteLesson(context.Context, string) error
 
-	// CheckLesson checks selected exercise options.
-	CheckLesson(context.Context, string, map[string][]string) ([]models.ExerciseCheckResult, error)
+	// Exercise operations
+	ReadExercises(context.Context, string) ([]models.Exercise, error)
+	CreateExercise(context.Context, models.Exercise) (models.Exercise, error)
+	UpdateExercise(context.Context, models.Exercise) (models.Exercise, error)
+	ReadExercise(context.Context, string) (models.Exercise, error)
+	DeleteExercise(context.Context, string) error
+
+	// CheckExercise checks answers for a single exercise.
+	CheckExercise(context.Context, string, []string) (models.ExerciseCheckResponse, error)
 
 	Health(ctx context.Context) error
 }
@@ -109,7 +116,11 @@ func WithServer(port string) func(*HttpServer) {
 		// Lesson routes
 		router.Handle("/lessons", srv.LessonsHandler()).Methods("GET", "POST")
 		router.Handle("/lessons/{lesson_id}", srv.LessonHandler()).Methods("GET", "PUT", "DELETE")
-		router.Handle("/lessons/{lesson_id}/check", srv.LessonCheckHandler()).Methods("POST")
+
+		// Exercise routes
+		router.Handle("/exercises", srv.ExercisesHandler()).Methods("GET", "POST")
+		router.Handle("/exercises/{exercise_id}", srv.ExerciseHandler()).Methods("GET", "PUT", "DELETE")
+		router.Handle("/exercises/{exercise_id}/check", srv.ExerciseCheckHandler()).Methods("POST")
 
 		// Swagger documentation endpoint
 		router.PathPrefix("/swagger/").Handler(httpSwagger.WrapHandler)

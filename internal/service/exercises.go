@@ -2,77 +2,89 @@ package service
 
 import (
 	"context"
-	"encoding/json"
 	"errors"
 	"fmt"
 	"sort"
 	"strings"
 
 	models "github.com/imirjar/polyglo-study/internal/domain"
+	"github.com/jackc/pgx/v5"
 )
 
-// ErrInvalidAnswers means the client sent unknown exercises or an unsupported
-// exercise type.
-var ErrInvalidAnswers = errors.New("invalid lesson answers")
+func (s *Service) ReadExercises(ctx context.Context, lessonID string) ([]models.Exercise, error) {
+	return s.Storage.SelectExercises(ctx, lessonID)
+}
 
-func (s *Service) CheckLesson(ctx context.Context, lessonID string, answers map[string][]string) ([]models.ExerciseCheckResult, error) {
-	lesson, err := s.Storage.SelectLesson(ctx, lessonID)
+func (s *Service) ReadExercise(ctx context.Context, exerciseID string) (models.Exercise, error) {
+	exercise, err := s.Storage.SelectExercise(ctx, exerciseID)
 	if err != nil {
-		return nil, err
+		return models.Exercise{}, wrapNotFound(err, "exercise", exerciseID)
 	}
-
-	var solutions models.ExerciseSolutions
-	if len(lesson.Solutions) > 0 {
-		if err := json.Unmarshal(lesson.Solutions, &solutions); err != nil {
-			return nil, fmt.Errorf("parse lesson solutions: %w", err)
-		}
-	}
-
-	return CheckExercises(solutions, answers)
+	return exercise, nil
 }
 
-// CheckExercises compares selected option IDs with the stored solutions.
-// Supported types: single_choice, multiple_choice, true_false.
-func CheckExercises(solutions models.ExerciseSolutions, answers map[string][]string) ([]models.ExerciseCheckResult, error) {
-	ids := make([]string, 0, len(answers))
-	for id := range answers {
-		ids = append(ids, id)
+func (s *Service) CreateExercise(ctx context.Context, exercise models.Exercise) (models.Exercise, error) {
+	if err := validateExercise(exercise); err != nil {
+		return models.Exercise{}, err
 	}
-	sort.Strings(ids)
-
-	results := make([]models.ExerciseCheckResult, 0, len(ids))
-	for _, id := range ids {
-		solution, ok := solutions[id]
-		if !ok {
-			return nil, fmt.Errorf("%w: unknown exercise %q", ErrInvalidAnswers, id)
-		}
-
-		selected := normalizeSelections(answers[id])
-		correct := false
-
-		switch solution.Type {
-		case "single_choice", "true_false":
-			correctOptions := normalizeSelections(solution.Correct)
-			correct = len(selected) == 1 &&
-				len(correctOptions) == 1 &&
-				selected[0] == correctOptions[0]
-		case "multiple_choice":
-			correct = sameSet(selected, solution.Correct)
-		default:
-			return nil, fmt.Errorf("%w: unsupported exercise type %q", ErrInvalidAnswers, solution.Type)
-		}
-
-		results = append(results, models.ExerciseCheckResult{
-			ExerciseID: id,
-			Correct:    correct,
-			Selected:   selected,
-		})
-	}
-
-	return results, nil
+	normalizeExercise(&exercise)
+	return s.Storage.InsertExercise(ctx, exercise)
 }
 
-func normalizeSelections(values []string) []string {
+func (s *Service) UpdateExercise(ctx context.Context, exercise models.Exercise) (models.Exercise, error) {
+	if err := validateExercise(exercise); err != nil {
+		return models.Exercise{}, err
+	}
+	normalizeExercise(&exercise)
+	updated, err := s.Storage.UpdateExercise(ctx, exercise)
+	if err != nil {
+		return models.Exercise{}, wrapNotFound(err, "exercise", exercise.ID)
+	}
+	return updated, nil
+}
+
+func (s *Service) DeleteExercise(ctx context.Context, exerciseID string) error {
+	if err := s.Storage.DeleteExercise(ctx, exerciseID); err != nil {
+		return wrapNotFound(err, "exercise", exerciseID)
+	}
+	return nil
+}
+
+// CheckExercise verifies submitted answers against the stored exercise answers.
+func (s *Service) CheckExercise(ctx context.Context, exerciseID string, answers []string) (models.ExerciseCheckResponse, error) {
+	exercise, err := s.Storage.SelectExerciseWithAnswers(ctx, exerciseID)
+	if err != nil {
+		return models.ExerciseCheckResponse{}, wrapNotFound(err, "exercise", exerciseID)
+	}
+
+	return models.ExerciseCheckResponse{
+		ExerciseID: exercise.ID,
+		Correct:    CheckExerciseAnswers(exercise, answers),
+	}, nil
+}
+
+// CheckExerciseAnswers compares selected options with exercise answers as sets.
+func CheckExerciseAnswers(exercise models.Exercise, selected []string) bool {
+	correct := normalizeSet(exercise.Answers)
+	if len(correct) == 0 {
+		return false
+	}
+
+	got := normalizeSet(selected)
+	if len(got) != len(correct) {
+		return false
+	}
+
+	for i := range correct {
+		if got[i] != correct[i] {
+			return false
+		}
+	}
+
+	return true
+}
+
+func normalizeSet(values []string) []string {
 	seen := make(map[string]struct{}, len(values))
 	result := make([]string, 0, len(values))
 
@@ -92,19 +104,31 @@ func normalizeSelections(values []string) []string {
 	return result
 }
 
-func sameSet(a, b []string) bool {
-	left := normalizeSelections(a)
-	right := normalizeSelections(b)
-
-	if len(left) != len(right) {
-		return false
+func normalizeExercise(exercise *models.Exercise) {
+	if exercise.Data == nil {
+		exercise.Data = []string{}
 	}
-
-	for i := range left {
-		if left[i] != right[i] {
-			return false
-		}
+	if exercise.Answers == nil {
+		exercise.Answers = []string{}
 	}
+}
 
-	return true
+func validateExercise(exercise models.Exercise) error {
+	if strings.TrimSpace(exercise.Lesson) == "" {
+		return fmt.Errorf("%w: lesson_id is required", ErrInvalidInput)
+	}
+	if len(exercise.Data) == 0 {
+		return fmt.Errorf("%w: data is required", ErrInvalidInput)
+	}
+	return nil
+}
+
+func wrapNotFound(err error, entity, id string) error {
+	if err == nil {
+		return nil
+	}
+	if errors.Is(err, pgx.ErrNoRows) {
+		return fmt.Errorf("%w: %s %s", ErrNotFound, entity, id)
+	}
+	return err
 }

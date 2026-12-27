@@ -97,6 +97,37 @@ func (m *MockService) DeleteLesson(ctx context.Context, id string) error {
 	return args.Error(0)
 }
 
+// Exercise operations
+func (m *MockService) ReadExercises(ctx context.Context, lessonID string) ([]models.Exercise, error) {
+	args := m.Called(ctx, lessonID)
+	return args.Get(0).([]models.Exercise), args.Error(1)
+}
+
+func (m *MockService) CreateExercise(ctx context.Context, exercise models.Exercise) (models.Exercise, error) {
+	args := m.Called(ctx, exercise)
+	return args.Get(0).(models.Exercise), args.Error(1)
+}
+
+func (m *MockService) UpdateExercise(ctx context.Context, exercise models.Exercise) (models.Exercise, error) {
+	args := m.Called(ctx, exercise)
+	return args.Get(0).(models.Exercise), args.Error(1)
+}
+
+func (m *MockService) ReadExercise(ctx context.Context, id string) (models.Exercise, error) {
+	args := m.Called(ctx, id)
+	return args.Get(0).(models.Exercise), args.Error(1)
+}
+
+func (m *MockService) DeleteExercise(ctx context.Context, id string) error {
+	args := m.Called(ctx, id)
+	return args.Error(0)
+}
+
+func (m *MockService) CheckExercise(ctx context.Context, id string, answers []string) (models.ExerciseCheckResponse, error) {
+	args := m.Called(ctx, id, answers)
+	return args.Get(0).(models.ExerciseCheckResponse), args.Error(1)
+}
+
 func (m *MockService) Health(ctx context.Context) error {
 	args := m.Called(ctx)
 	return args.Error(0)

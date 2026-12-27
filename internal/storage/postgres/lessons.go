@@ -2,7 +2,6 @@ package postgres
 
 import (
 	"context"
-	"encoding/json"
 	"errors"
 	"fmt"
 
@@ -75,9 +74,6 @@ func (s *Storage) SelectLesson(ctx context.Context, lessonID string) (models.Les
 			l.title,
 			COALESCE(l.text, '') AS text,
 			l."position",
-			l.content,
-			l.solutions,
-			l.schema_version,
 			l.updated
 		FROM
 			courses.lessons l
@@ -85,21 +81,13 @@ func (s *Storage) SelectLesson(ctx context.Context, lessonID string) (models.Les
 			l.id = $1
 	`
 
-	var (
-		lesson    models.Lesson
-		content   []byte
-		solutions []byte
-	)
-
+	var lesson models.Lesson
 	err := s.psql.QueryRow(ctx, query, lessonID).Scan(
 		&lesson.ID,
 		&lesson.Chapter,
 		&lesson.Title,
 		&lesson.Text,
 		&lesson.Position,
-		&content,
-		&solutions,
-		&lesson.SchemaVersion,
 		&lesson.Updated,
 	)
 	if err != nil {
@@ -109,26 +97,20 @@ func (s *Storage) SelectLesson(ctx context.Context, lessonID string) (models.Les
 		return models.Lesson{}, fmt.Errorf("select lesson: %w", err)
 	}
 
-	lesson.Content = json.RawMessage(content)
-	lesson.Solutions = json.RawMessage(solutions)
-
 	return lesson, nil
 }
 
 func (s *Storage) InsertLesson(ctx context.Context, lesson models.Lesson) (models.Lesson, error) {
 	query := `
 		INSERT INTO courses.lessons (
-			id, chapter_id, title, text, "position", content, solutions, schema_version
+			id, chapter_id, title, text, "position"
 		)
 		VALUES (
 			COALESCE(NULLIF($1::text, ''), gen_random_uuid()::text),
 			NULLIF($2::text, ''),
 			$3,
 			$4,
-			$5,
-			$6::jsonb,
-			$7::jsonb,
-			$8
+			$5
 		)
 		RETURNING
 			id,
@@ -136,18 +118,10 @@ func (s *Storage) InsertLesson(ctx context.Context, lesson models.Lesson) (model
 			title,
 			COALESCE(text, '') AS text,
 			"position",
-			content,
-			solutions,
-			schema_version,
 			updated
 	`
 
-	var (
-		createdLesson models.Lesson
-		content       []byte
-		solutions     []byte
-	)
-
+	var createdLesson models.Lesson
 	err := s.psql.QueryRow(
 		ctx,
 		query,
@@ -156,26 +130,17 @@ func (s *Storage) InsertLesson(ctx context.Context, lesson models.Lesson) (model
 		lesson.Title,
 		lesson.Text,
 		lesson.Position,
-		jsonOrEmpty(lesson.Content),
-		jsonOrEmpty(lesson.Solutions),
-		normalizeSchemaVersion(lesson.SchemaVersion),
 	).Scan(
 		&createdLesson.ID,
 		&createdLesson.Chapter,
 		&createdLesson.Title,
 		&createdLesson.Text,
 		&createdLesson.Position,
-		&content,
-		&solutions,
-		&createdLesson.SchemaVersion,
 		&createdLesson.Updated,
 	)
 	if err != nil {
 		return models.Lesson{}, fmt.Errorf("insert lesson: %w", err)
 	}
-
-	createdLesson.Content = json.RawMessage(content)
-	createdLesson.Solutions = json.RawMessage(solutions)
 
 	return createdLesson, nil
 }
@@ -187,29 +152,18 @@ func (s *Storage) UpdateLesson(ctx context.Context, lesson models.Lesson) (model
 			title = $2,
 			text = $3,
 			"position" = $4,
-			content = $5::jsonb,
-			solutions = $6::jsonb,
-			schema_version = $7,
 			updated = CURRENT_TIMESTAMP
-		WHERE id = $8
+		WHERE id = $5
 		RETURNING
 			id,
 			COALESCE(chapter_id, '') AS chapter_id,
 			title,
 			COALESCE(text, '') AS text,
 			"position",
-			content,
-			solutions,
-			schema_version,
 			updated
 	`
 
-	var (
-		updatedLesson models.Lesson
-		content       []byte
-		solutions     []byte
-	)
-
+	var updatedLesson models.Lesson
 	err := s.psql.QueryRow(
 		ctx,
 		query,
@@ -217,9 +171,6 @@ func (s *Storage) UpdateLesson(ctx context.Context, lesson models.Lesson) (model
 		lesson.Title,
 		lesson.Text,
 		lesson.Position,
-		jsonOrEmpty(lesson.Content),
-		jsonOrEmpty(lesson.Solutions),
-		normalizeSchemaVersion(lesson.SchemaVersion),
 		lesson.ID,
 	).Scan(
 		&updatedLesson.ID,
@@ -227,20 +178,14 @@ func (s *Storage) UpdateLesson(ctx context.Context, lesson models.Lesson) (model
 		&updatedLesson.Title,
 		&updatedLesson.Text,
 		&updatedLesson.Position,
-		&content,
-		&solutions,
-		&updatedLesson.SchemaVersion,
 		&updatedLesson.Updated,
 	)
 	if err != nil {
 		if errors.Is(err, pgx.ErrNoRows) {
-			return models.Lesson{}, fmt.Errorf("lesson with id %s not found", lesson.ID)
+			return models.Lesson{}, fmt.Errorf("lesson with id %s not found: %w", lesson.ID, pgx.ErrNoRows)
 		}
 		return models.Lesson{}, fmt.Errorf("update lesson: %w", err)
 	}
-
-	updatedLesson.Content = json.RawMessage(content)
-	updatedLesson.Solutions = json.RawMessage(solutions)
 
 	return updatedLesson, nil
 }
@@ -256,18 +201,4 @@ func (s *Storage) DeleteLesson(ctx context.Context, lessonID string) error {
 	}
 
 	return nil
-}
-
-func jsonOrEmpty(raw json.RawMessage) string {
-	if len(raw) == 0 || string(raw) == "null" {
-		return "{}"
-	}
-	return string(raw)
-}
-
-func normalizeSchemaVersion(version int) int {
-	if version <= 0 {
-		return 1
-	}
-	return version
 }

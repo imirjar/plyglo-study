@@ -39,28 +39,42 @@ definitions:
       updated:
         type: string
     type: object
-  models.ExerciseCheckResult:
+  models.Exercise:
+    properties:
+      data:
+        items:
+          type: string
+        type: array
+      id:
+        type: string
+      lesson_id:
+        type: string
+      position:
+        type: integer
+      updated:
+        type: string
+    type: object
+  models.ExerciseCheckRequest:
+    properties:
+      answers:
+        items:
+          type: string
+        type: array
+    type: object
+  models.ExerciseCheckResponse:
     properties:
       correct:
         type: boolean
       exercise_id:
         type: string
-      selected:
-        items:
-          type: string
-        type: array
     type: object
   models.Lesson:
     properties:
       chapter_id:
         type: string
-      content:
-        type: object
       id:
         type: string
       position:
-        type: integer
-      schema_version:
         type: integer
       text:
         type: string
@@ -68,22 +82,6 @@ definitions:
         type: string
       updated:
         type: string
-    type: object
-  models.LessonCheckRequest:
-    properties:
-      answers:
-        additionalProperties:
-          items:
-            type: string
-          type: array
-        type: object
-    type: object
-  models.LessonCheckResponse:
-    properties:
-      results:
-        items:
-          $ref: '#/definitions/models.ExerciseCheckResult'
-        type: array
     type: object
 info:
   contact:
@@ -486,6 +484,258 @@ paths:
       summary: Manage course by ID
       tags:
       - courses
+  /exercises:
+    get:
+      consumes:
+      - application/json
+      description: GET - returns list of exercises (optionally filtered by lesson_id),
+        POST - creates a new exercise
+      parameters:
+      - description: Lesson ID to filter exercises
+        in: query
+        name: lesson_id
+        type: string
+      - description: New exercise data (for POST)
+        in: body
+        name: exercise
+        schema:
+          $ref: '#/definitions/models.Exercise'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: List of exercises
+          schema:
+            items:
+              $ref: '#/definitions/models.Exercise'
+            type: array
+        "201":
+          description: Created exercise
+          schema:
+            $ref: '#/definitions/models.Exercise'
+        "400":
+          description: Invalid request format
+          schema:
+            $ref: '#/definitions/controller.ErrorResponse'
+        "500":
+          description: Internal server error
+          schema:
+            $ref: '#/definitions/controller.ErrorResponse'
+      summary: Manage exercises collection
+      tags:
+      - exercises
+    post:
+      consumes:
+      - application/json
+      description: GET - returns list of exercises (optionally filtered by lesson_id),
+        POST - creates a new exercise
+      parameters:
+      - description: Lesson ID to filter exercises
+        in: query
+        name: lesson_id
+        type: string
+      - description: New exercise data (for POST)
+        in: body
+        name: exercise
+        schema:
+          $ref: '#/definitions/models.Exercise'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: List of exercises
+          schema:
+            items:
+              $ref: '#/definitions/models.Exercise'
+            type: array
+        "201":
+          description: Created exercise
+          schema:
+            $ref: '#/definitions/models.Exercise'
+        "400":
+          description: Invalid request format
+          schema:
+            $ref: '#/definitions/controller.ErrorResponse'
+        "500":
+          description: Internal server error
+          schema:
+            $ref: '#/definitions/controller.ErrorResponse'
+      summary: Manage exercises collection
+      tags:
+      - exercises
+  /exercises/{exercise_id}:
+    delete:
+      consumes:
+      - application/json
+      description: GET - returns exercise by ID, PUT - updates exercise, DELETE -
+        removes exercise
+      parameters:
+      - description: Exercise ID
+        in: path
+        name: exercise_id
+        required: true
+        type: string
+      - description: Updated exercise data (for PUT)
+        in: body
+        name: exercise
+        schema:
+          $ref: '#/definitions/models.Exercise'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Exercise information
+          schema:
+            $ref: '#/definitions/models.Exercise'
+        "201":
+          description: Updated exercise
+          schema:
+            $ref: '#/definitions/models.Exercise'
+        "204":
+          description: Exercise successfully deleted
+        "400":
+          description: Invalid request format
+          schema:
+            $ref: '#/definitions/controller.ErrorResponse'
+        "404":
+          description: Exercise not found
+          schema:
+            $ref: '#/definitions/controller.ErrorResponse'
+        "500":
+          description: Internal server error
+          schema:
+            $ref: '#/definitions/controller.ErrorResponse'
+      summary: Manage exercise by ID
+      tags:
+      - exercises
+    get:
+      consumes:
+      - application/json
+      description: GET - returns exercise by ID, PUT - updates exercise, DELETE -
+        removes exercise
+      parameters:
+      - description: Exercise ID
+        in: path
+        name: exercise_id
+        required: true
+        type: string
+      - description: Updated exercise data (for PUT)
+        in: body
+        name: exercise
+        schema:
+          $ref: '#/definitions/models.Exercise'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Exercise information
+          schema:
+            $ref: '#/definitions/models.Exercise'
+        "201":
+          description: Updated exercise
+          schema:
+            $ref: '#/definitions/models.Exercise'
+        "204":
+          description: Exercise successfully deleted
+        "400":
+          description: Invalid request format
+          schema:
+            $ref: '#/definitions/controller.ErrorResponse'
+        "404":
+          description: Exercise not found
+          schema:
+            $ref: '#/definitions/controller.ErrorResponse'
+        "500":
+          description: Internal server error
+          schema:
+            $ref: '#/definitions/controller.ErrorResponse'
+      summary: Manage exercise by ID
+      tags:
+      - exercises
+    put:
+      consumes:
+      - application/json
+      description: GET - returns exercise by ID, PUT - updates exercise, DELETE -
+        removes exercise
+      parameters:
+      - description: Exercise ID
+        in: path
+        name: exercise_id
+        required: true
+        type: string
+      - description: Updated exercise data (for PUT)
+        in: body
+        name: exercise
+        schema:
+          $ref: '#/definitions/models.Exercise'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Exercise information
+          schema:
+            $ref: '#/definitions/models.Exercise'
+        "201":
+          description: Updated exercise
+          schema:
+            $ref: '#/definitions/models.Exercise'
+        "204":
+          description: Exercise successfully deleted
+        "400":
+          description: Invalid request format
+          schema:
+            $ref: '#/definitions/controller.ErrorResponse'
+        "404":
+          description: Exercise not found
+          schema:
+            $ref: '#/definitions/controller.ErrorResponse'
+        "500":
+          description: Internal server error
+          schema:
+            $ref: '#/definitions/controller.ErrorResponse'
+      summary: Manage exercise by ID
+      tags:
+      - exercises
+  /exercises/{exercise_id}/check:
+    post:
+      consumes:
+      - application/json
+      description: Checks submitted answers for a single exercise. Correct answers
+        are not returned.
+      parameters:
+      - description: Exercise ID
+        in: path
+        name: exercise_id
+        required: true
+        type: string
+      - description: Submitted answers
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/models.ExerciseCheckRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/models.ExerciseCheckResponse'
+        "400":
+          description: Invalid request format
+          schema:
+            $ref: '#/definitions/controller.ErrorResponse'
+        "404":
+          description: Exercise not found
+          schema:
+            $ref: '#/definitions/controller.ErrorResponse'
+        "500":
+          description: Internal server error
+          schema:
+            $ref: '#/definitions/controller.ErrorResponse'
+      summary: Check exercise
+      tags:
+      - exercises
   /lessons:
     get:
       consumes:
@@ -696,42 +946,6 @@ paths:
           schema:
             $ref: '#/definitions/controller.ErrorResponse'
       summary: Manage lesson by ID
-      tags:
-      - lessons
-  /lessons/{lesson_id}/check:
-    post:
-      consumes:
-      - application/json
-      description: Checks selected option IDs for a lesson's exercises. Correct answers
-        are not returned.
-      parameters:
-      - description: Lesson ID
-        in: path
-        name: lesson_id
-        required: true
-        type: string
-      - description: Selected option IDs by exercise
-        in: body
-        name: request
-        required: true
-        schema:
-          $ref: '#/definitions/models.LessonCheckRequest'
-      produces:
-      - application/json
-      responses:
-        "200":
-          description: OK
-          schema:
-            $ref: '#/definitions/models.LessonCheckResponse'
-        "400":
-          description: Invalid request format
-          schema:
-            $ref: '#/definitions/controller.ErrorResponse'
-        "500":
-          description: Internal server error
-          schema:
-            $ref: '#/definitions/controller.ErrorResponse'
-      summary: Check lesson exercises
       tags:
       - lessons
 swagger: "2.0"

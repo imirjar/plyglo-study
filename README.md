@@ -11,7 +11,7 @@ cd apps/plyglo-study
 docker compose up -d --build
 ```
 
-This starts PostgreSQL, applies `infrastructure/plyglo-backend/db/seed.sql`, and runs the API on `http://localhost:6060`.
+This starts PostgreSQL, applies `plyglo/db/seed.sql`, and runs the API on `http://localhost:6060`.
 
 Reset the local database with:
 
@@ -61,55 +61,56 @@ Poliglotim API Gateway provides secure access to educational content - courses, 
 Схема БД создаётся и обновляется автоматически при старте сервиса: встроенные миграции из
 `internal/storage/postgres/migrations` применяются к базе и фиксируются в `public.study_schema_migrations`.
 
-## 📝 Lesson JSON and exercises
+## 📝 Lessons and exercises
 
-Урок хранит публичный JSON в `lessons.content` и приватные ответы в `lessons.solutions`.
-`solutions` никогда не попадает в JSON-ответ API.
+`Lesson` — текстовый урок. `Exercise` — отдельная сущность в таблице `courses.exercises`,
+связанная с уроком через `lesson_id` (у одного урока может быть много заданий).
+
+`data` — публичный массив: `data[0]` — формулировка задания, остальные элементы — варианты ответа.
+`answers` — приватный массив правильных вариантов; он хранится в БД, используется при проверке
+и никогда не попадает в JSON-ответ API.
 
 ```json
+// GET /lessons/{lesson_id}
 {
-  "content": {
-    "exercises": [
-      {
-        "id": "ex-1",
-        "type": "single_choice",
-        "prompt": "Выберите правильную форму: I ___ Lira.",
-        "options": [
-          { "id": "a", "text": "am" },
-          { "id": "b", "text": "is" },
-          { "id": "c", "text": "are" }
-        ]
-      }
-    ]
-  },
-  "solutions": {
-    "ex-1": { "type": "single_choice", "correct": ["a"] }
-  }
+  "id": "english-beginner-01-01",
+  "chapter_id": "english-beginner-01",
+  "title": "Урок 1.1. Падение с потолка",
+  "text": "...",
+  "position": 1
 }
 ```
 
-Проверка выбранных вариантов:
+```json
+// GET /exercises?lesson_id=english-beginner-01-01
+{
+  "id": "ex-1-1",
+  "lesson_id": "english-beginner-01-01",
+  "position": 1,
+  "data": ["I ___ Lira.", "am", "is", "are"]
+}
+```
+
+Ручки синхронны с lessons: `GET /exercises`, `GET /exercises/{exercise_id}`,
+`POST /exercises`, `PUT /exercises/{exercise_id}`, `DELETE /exercises/{exercise_id}`.
+
+Проверка одного задания (ответы сравниваются как множества):
 
 ```http
-POST /lessons/{lesson_id}/check
+POST /exercises/{exercise_id}/check
 Content-Type: application/json
 
 {
-  "answers": {
-    "ex-1": ["a"]
-  }
+  "answers": ["am"]
 }
 ```
 
 ```json
 {
-  "results": [
-    { "exercise_id": "ex-1", "correct": true, "selected": ["a"] }
-  ]
+  "exercise_id": "ex-1-1",
+  "correct": true
 }
 ```
-
-Поддерживаются `single_choice`, `multiple_choice` и `true_false`. Свободный ввод текста пока не проверяется.
 
 ## 📚 Swagger Docs
 
