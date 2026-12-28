@@ -35,6 +35,13 @@ func (s *Service) UpdateExercise(ctx context.Context, exercise models.Exercise) 
 	if err := validateExercise(exercise); err != nil {
 		return models.Exercise{}, err
 	}
+	if !exercise.AnswersProvided {
+		existing, err := s.Storage.SelectExerciseWithAnswers(ctx, exercise.ID)
+		if err != nil {
+			return models.Exercise{}, wrapNotFound(err, "exercise", exercise.ID)
+		}
+		exercise.Answers = existing.Answers
+	}
 	normalizeExercise(&exercise)
 	updated, err := s.Storage.UpdateExercise(ctx, exercise)
 	if err != nil {

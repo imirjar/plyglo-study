@@ -15,6 +15,10 @@ type Exercise struct {
 	Answers  []string  `json:"-"`
 	Position int       `json:"position,omitempty"`
 	Updated  time.Time `json:"updated"`
+
+	// AnswersProvided показывает, что в запросе было поле answers.
+	// Нужно, чтобы PUT без answers не затирал сохранённые ответы.
+	AnswersProvided bool `json:"-"`
 }
 
 // UnmarshalJSON accepts answers from trusted write requests while the
@@ -24,7 +28,7 @@ func (e *Exercise) UnmarshalJSON(data []byte) error {
 
 	aux := struct {
 		*exerciseAlias
-		Answers []string `json:"answers"`
+		Answers *[]string `json:"answers"`
 	}{
 		exerciseAlias: (*exerciseAlias)(e),
 	}
@@ -33,7 +37,11 @@ func (e *Exercise) UnmarshalJSON(data []byte) error {
 		return err
 	}
 
-	e.Answers = aux.Answers
+	if aux.Answers != nil {
+		e.Answers = *aux.Answers
+		e.AnswersProvided = true
+	}
+
 	return nil
 }
 

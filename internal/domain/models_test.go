@@ -44,7 +44,22 @@ func TestExerciseJSONAcceptsAnswers(t *testing.T) {
 	if len(exercise.Answers) != 1 || exercise.Answers[0] != "am" {
 		t.Fatalf("unexpected answers: %#v", exercise.Answers)
 	}
+	if !exercise.AnswersProvided {
+		t.Fatalf("expected AnswersProvided to be true")
+	}
 	if len(exercise.Data) != 4 {
 		t.Fatalf("unexpected data: %#v", exercise.Data)
+	}
+}
+
+func TestExerciseJSONWithoutAnswersKeepsFlagFalse(t *testing.T) {
+	var exercise Exercise
+
+	if err := json.Unmarshal([]byte(`{"lesson_id":"l","data":["q","a"]}`), &exercise); err != nil {
+		t.Fatalf("unmarshal exercise: %v", err)
+	}
+
+	if exercise.AnswersProvided {
+		t.Fatalf("expected AnswersProvided to be false")
 	}
 }
