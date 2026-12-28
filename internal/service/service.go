@@ -42,17 +42,17 @@ type Storage interface {
 	UpdateCourse(context.Context, models.Course) (models.Course, error)
 	DeleteCourse(context.Context, string) error
 
-	SelectChapters(context.Context, string) ([]models.Chapter, error)
-	SelectChapter(context.Context, string) (models.Chapter, error)
-	InsertChapter(context.Context, models.Chapter) (models.Chapter, error)
-	UpdateChapter(context.Context, models.Chapter) (models.Chapter, error)
-	DeleteChapter(context.Context, string) error
-
 	SelectLessons(context.Context, string) ([]models.Lesson, error)
 	SelectLesson(context.Context, string) (models.Lesson, error)
 	InsertLesson(context.Context, models.Lesson) (models.Lesson, error)
 	UpdateLesson(context.Context, models.Lesson) (models.Lesson, error)
 	DeleteLesson(context.Context, string) error
+
+	SelectDialogues(context.Context, string) ([]models.Dialogue, error)
+	SelectDialogue(context.Context, string) (models.Dialogue, error)
+	InsertDialogue(context.Context, models.Dialogue) (models.Dialogue, error)
+	UpdateDialogue(context.Context, models.Dialogue) (models.Dialogue, error)
+	DeleteDialogue(context.Context, string) error
 
 	SelectExercises(context.Context, string) ([]models.Exercise, error)
 	SelectExercise(context.Context, string) (models.Exercise, error)

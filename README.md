@@ -48,7 +48,7 @@ services:
 
 ## 📖 What is Poliglotim?
 
-Poliglotim API Gateway provides secure access to educational content - courses, chapters, and lessons. It handles authentication, authorization, and serves as the main entry point for the Poliglotim learning platform.
+Poliglotim API Gateway provides secure access to educational content - courses, lessons, dialogues, and exercises. It handles authentication, authorization, and serves as the main entry point for the Poliglotim learning platform.
 
 
 ## ⚙️ Configuration
@@ -61,35 +61,52 @@ Poliglotim API Gateway provides secure access to educational content - courses, 
 Схема БД создаётся и обновляется автоматически при старте сервиса: встроенные миграции из
 `internal/storage/postgres/migrations` применяются к базе и фиксируются в `public.study_schema_migrations`.
 
-## 📝 Lessons and exercises
+## 📝 Lessons, dialogues and exercises
 
-`Lesson` — текстовый урок. `Exercise` — отдельная сущность в таблице `courses.exercises`,
-связанная с уроком через `lesson_id` (у одного урока может быть много заданий).
+`Lesson` — урок внутри курса (`courses.lessons`). `Dialogue` — шаг визуальной новеллы
+внутри урока (`courses.dialogues`): текст и SVG-изображение. `Exercise` — задание урока
+(`courses.exercises`), связанное с уроком через `lesson_id` (у одного урока может быть
+много диалогов и заданий).
+
+`GET /lessons?course_id=...` возвращает краткие уроки без вложенного контента.
+`GET /lessons/{lesson_id}` возвращает урок сразу с упорядоченными `dialogs` и `exercises`.
 
 `data` — публичный массив: `data[0]` — формулировка задания, остальные элементы — варианты ответа.
 `answers` — приватный массив правильных вариантов; он хранится в БД, используется при проверке
 и никогда не попадает в JSON-ответ API.
 
 ```json
-// GET /lessons/{lesson_id}
+// GET /lessons/english-beginner-01
 {
-  "id": "english-beginner-01-01",
-  "chapter_id": "english-beginner-01",
-  "title": "Урок 1.1. Падение с потолка",
-  "text": "...",
-  "position": 1
+  "id": "english-beginner-01",
+  "course_id": "english-beginner",
+  "title": "Урок 1. Знакомство",
+  "description": "",
+  "position": 1,
+  "dialogs": [
+    {
+      "id": "english-beginner-01-01",
+      "lesson_id": "english-beginner-01",
+      "text": "...",
+      "image_svg": "<svg ...>...</svg>",
+      "position": 1
+    }
+  ],
+  "exercises": [
+    {
+      "id": "ex-1-1",
+      "lesson_id": "english-beginner-01",
+      "position": 1,
+      "data": ["I ___ Lira.", "am", "is", "are"]
+    }
+  ]
 }
 ```
 
-```json
-// GET /exercises?lesson_id=english-beginner-01-01
-{
-  "id": "ex-1-1",
-  "lesson_id": "english-beginner-01-01",
-  "position": 1,
-  "data": ["I ___ Lira.", "am", "is", "are"]
-}
-```
+Диалоги и задания также доступны отдельными ресурсами:
+`GET /dialogues?lesson_id=...`, `GET /dialogues/{dialogue_id}`,
+`GET /exercises?lesson_id=...`, `GET /exercises/{exercise_id}`
+и соответствующие `POST/PUT/DELETE`.
 
 Ручки синхронны с lessons: `GET /exercises`, `GET /exercises/{exercise_id}`,
 `POST /exercises`, `PUT /exercises/{exercise_id}`, `DELETE /exercises/{exercise_id}`.

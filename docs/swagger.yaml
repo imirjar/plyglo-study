@@ -9,21 +9,6 @@ definitions:
         example: error description
         type: string
     type: object
-  models.Chapter:
-    properties:
-      course_id:
-        type: string
-      description:
-        type: string
-      id:
-        type: string
-      name:
-        type: string
-      position:
-        type: integer
-      updated:
-        type: string
-    type: object
   models.Course:
     properties:
       description:
@@ -35,6 +20,21 @@ definitions:
       logo_path:
         type: string
       name:
+        type: string
+      updated:
+        type: string
+    type: object
+  models.Dialogue:
+    properties:
+      id:
+        type: string
+      image_svg:
+        type: string
+      lesson_id:
+        type: string
+      position:
+        type: integer
+      text:
         type: string
       updated:
         type: string
@@ -70,14 +70,22 @@ definitions:
     type: object
   models.Lesson:
     properties:
-      chapter_id:
+      course_id:
         type: string
+      description:
+        type: string
+      dialogs:
+        items:
+          $ref: '#/definitions/models.Dialogue'
+        type: array
+      exercises:
+        items:
+          $ref: '#/definitions/models.Exercise'
+        type: array
       id:
         type: string
       position:
         type: integer
-      text:
-        type: string
       title:
         type: string
       updated:
@@ -94,206 +102,6 @@ info:
   title: Language course API
   version: "1.0"
 paths:
-  /chapters:
-    get:
-      consumes:
-      - application/json
-      description: GET - returns list of chapters (filtered by course_id), POST -
-        creates a new chapter
-      parameters:
-      - description: Course ID to filter chapters
-        in: query
-        name: course_id
-        type: string
-      - description: New chapter data (for POST)
-        in: body
-        name: chapter
-        schema:
-          $ref: '#/definitions/models.Chapter'
-      produces:
-      - application/json
-      responses:
-        "200":
-          description: List of chapters
-          schema:
-            items:
-              $ref: '#/definitions/models.Chapter'
-            type: array
-        "201":
-          description: Created chapter
-          schema:
-            $ref: '#/definitions/models.Chapter'
-        "400":
-          description: Invalid request format
-          schema:
-            $ref: '#/definitions/controller.ErrorResponse'
-        "500":
-          description: Internal server error
-          schema:
-            $ref: '#/definitions/controller.ErrorResponse'
-      summary: Manage chapters collection
-      tags:
-      - chapters
-    post:
-      consumes:
-      - application/json
-      description: GET - returns list of chapters (filtered by course_id), POST -
-        creates a new chapter
-      parameters:
-      - description: Course ID to filter chapters
-        in: query
-        name: course_id
-        type: string
-      - description: New chapter data (for POST)
-        in: body
-        name: chapter
-        schema:
-          $ref: '#/definitions/models.Chapter'
-      produces:
-      - application/json
-      responses:
-        "200":
-          description: List of chapters
-          schema:
-            items:
-              $ref: '#/definitions/models.Chapter'
-            type: array
-        "201":
-          description: Created chapter
-          schema:
-            $ref: '#/definitions/models.Chapter'
-        "400":
-          description: Invalid request format
-          schema:
-            $ref: '#/definitions/controller.ErrorResponse'
-        "500":
-          description: Internal server error
-          schema:
-            $ref: '#/definitions/controller.ErrorResponse'
-      summary: Manage chapters collection
-      tags:
-      - chapters
-  /chapters/{chapter_id}:
-    delete:
-      consumes:
-      - application/json
-      description: GET - returns chapter by ID, PUT - updates chapter, DELETE - removes
-        chapter
-      parameters:
-      - description: Chapter ID
-        in: path
-        name: chapter_id
-        required: true
-        type: string
-      - description: Updated chapter data (for PUT)
-        in: body
-        name: chapter
-        schema:
-          $ref: '#/definitions/models.Chapter'
-      produces:
-      - application/json
-      responses:
-        "200":
-          description: Chapter information
-          schema:
-            $ref: '#/definitions/models.Chapter'
-        "201":
-          description: Updated chapter
-          schema:
-            $ref: '#/definitions/models.Chapter'
-        "204":
-          description: Chapter successfully deleted
-        "400":
-          description: Invalid request format
-          schema:
-            $ref: '#/definitions/controller.ErrorResponse'
-        "500":
-          description: Internal server error
-          schema:
-            $ref: '#/definitions/controller.ErrorResponse'
-      summary: Manage chapter by ID
-      tags:
-      - chapters
-    get:
-      consumes:
-      - application/json
-      description: GET - returns chapter by ID, PUT - updates chapter, DELETE - removes
-        chapter
-      parameters:
-      - description: Chapter ID
-        in: path
-        name: chapter_id
-        required: true
-        type: string
-      - description: Updated chapter data (for PUT)
-        in: body
-        name: chapter
-        schema:
-          $ref: '#/definitions/models.Chapter'
-      produces:
-      - application/json
-      responses:
-        "200":
-          description: Chapter information
-          schema:
-            $ref: '#/definitions/models.Chapter'
-        "201":
-          description: Updated chapter
-          schema:
-            $ref: '#/definitions/models.Chapter'
-        "204":
-          description: Chapter successfully deleted
-        "400":
-          description: Invalid request format
-          schema:
-            $ref: '#/definitions/controller.ErrorResponse'
-        "500":
-          description: Internal server error
-          schema:
-            $ref: '#/definitions/controller.ErrorResponse'
-      summary: Manage chapter by ID
-      tags:
-      - chapters
-    put:
-      consumes:
-      - application/json
-      description: GET - returns chapter by ID, PUT - updates chapter, DELETE - removes
-        chapter
-      parameters:
-      - description: Chapter ID
-        in: path
-        name: chapter_id
-        required: true
-        type: string
-      - description: Updated chapter data (for PUT)
-        in: body
-        name: chapter
-        schema:
-          $ref: '#/definitions/models.Chapter'
-      produces:
-      - application/json
-      responses:
-        "200":
-          description: Chapter information
-          schema:
-            $ref: '#/definitions/models.Chapter'
-        "201":
-          description: Updated chapter
-          schema:
-            $ref: '#/definitions/models.Chapter'
-        "204":
-          description: Chapter successfully deleted
-        "400":
-          description: Invalid request format
-          schema:
-            $ref: '#/definitions/controller.ErrorResponse'
-        "500":
-          description: Internal server error
-          schema:
-            $ref: '#/definitions/controller.ErrorResponse'
-      summary: Manage chapter by ID
-      tags:
-      - chapters
   /courses:
     get:
       consumes:
@@ -484,6 +292,218 @@ paths:
       summary: Manage course by ID
       tags:
       - courses
+  /dialogues:
+    get:
+      consumes:
+      - application/json
+      description: GET - returns dialogues (filtered by lesson_id), POST - creates
+        a new dialogue
+      parameters:
+      - description: Lesson ID to filter dialogues
+        in: query
+        name: lesson_id
+        type: string
+      - description: New dialogue data (for POST)
+        in: body
+        name: dialogue
+        schema:
+          $ref: '#/definitions/models.Dialogue'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: List of dialogues
+          schema:
+            items:
+              $ref: '#/definitions/models.Dialogue'
+            type: array
+        "201":
+          description: Created dialogue
+          schema:
+            $ref: '#/definitions/models.Dialogue'
+        "400":
+          description: Invalid request format
+          schema:
+            $ref: '#/definitions/controller.ErrorResponse'
+        "500":
+          description: Internal server error
+          schema:
+            $ref: '#/definitions/controller.ErrorResponse'
+      summary: Manage dialogues collection
+      tags:
+      - dialogues
+    post:
+      consumes:
+      - application/json
+      description: GET - returns dialogues (filtered by lesson_id), POST - creates
+        a new dialogue
+      parameters:
+      - description: Lesson ID to filter dialogues
+        in: query
+        name: lesson_id
+        type: string
+      - description: New dialogue data (for POST)
+        in: body
+        name: dialogue
+        schema:
+          $ref: '#/definitions/models.Dialogue'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: List of dialogues
+          schema:
+            items:
+              $ref: '#/definitions/models.Dialogue'
+            type: array
+        "201":
+          description: Created dialogue
+          schema:
+            $ref: '#/definitions/models.Dialogue'
+        "400":
+          description: Invalid request format
+          schema:
+            $ref: '#/definitions/controller.ErrorResponse'
+        "500":
+          description: Internal server error
+          schema:
+            $ref: '#/definitions/controller.ErrorResponse'
+      summary: Manage dialogues collection
+      tags:
+      - dialogues
+  /dialogues/{dialogue_id}:
+    delete:
+      consumes:
+      - application/json
+      description: GET - returns dialogue by ID, PUT - updates dialogue, DELETE -
+        removes dialogue
+      parameters:
+      - description: Dialogue ID
+        in: path
+        name: dialogue_id
+        required: true
+        type: string
+      - description: Updated dialogue data (for PUT)
+        in: body
+        name: dialogue
+        schema:
+          $ref: '#/definitions/models.Dialogue'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Dialogue information
+          schema:
+            $ref: '#/definitions/models.Dialogue'
+        "201":
+          description: Updated dialogue
+          schema:
+            $ref: '#/definitions/models.Dialogue'
+        "204":
+          description: Dialogue successfully deleted
+        "400":
+          description: Invalid request format
+          schema:
+            $ref: '#/definitions/controller.ErrorResponse'
+        "404":
+          description: Dialogue not found
+          schema:
+            $ref: '#/definitions/controller.ErrorResponse'
+        "500":
+          description: Internal server error
+          schema:
+            $ref: '#/definitions/controller.ErrorResponse'
+      summary: Manage dialogue by ID
+      tags:
+      - dialogues
+    get:
+      consumes:
+      - application/json
+      description: GET - returns dialogue by ID, PUT - updates dialogue, DELETE -
+        removes dialogue
+      parameters:
+      - description: Dialogue ID
+        in: path
+        name: dialogue_id
+        required: true
+        type: string
+      - description: Updated dialogue data (for PUT)
+        in: body
+        name: dialogue
+        schema:
+          $ref: '#/definitions/models.Dialogue'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Dialogue information
+          schema:
+            $ref: '#/definitions/models.Dialogue'
+        "201":
+          description: Updated dialogue
+          schema:
+            $ref: '#/definitions/models.Dialogue'
+        "204":
+          description: Dialogue successfully deleted
+        "400":
+          description: Invalid request format
+          schema:
+            $ref: '#/definitions/controller.ErrorResponse'
+        "404":
+          description: Dialogue not found
+          schema:
+            $ref: '#/definitions/controller.ErrorResponse'
+        "500":
+          description: Internal server error
+          schema:
+            $ref: '#/definitions/controller.ErrorResponse'
+      summary: Manage dialogue by ID
+      tags:
+      - dialogues
+    put:
+      consumes:
+      - application/json
+      description: GET - returns dialogue by ID, PUT - updates dialogue, DELETE -
+        removes dialogue
+      parameters:
+      - description: Dialogue ID
+        in: path
+        name: dialogue_id
+        required: true
+        type: string
+      - description: Updated dialogue data (for PUT)
+        in: body
+        name: dialogue
+        schema:
+          $ref: '#/definitions/models.Dialogue'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Dialogue information
+          schema:
+            $ref: '#/definitions/models.Dialogue'
+        "201":
+          description: Updated dialogue
+          schema:
+            $ref: '#/definitions/models.Dialogue'
+        "204":
+          description: Dialogue successfully deleted
+        "400":
+          description: Invalid request format
+          schema:
+            $ref: '#/definitions/controller.ErrorResponse'
+        "404":
+          description: Dialogue not found
+          schema:
+            $ref: '#/definitions/controller.ErrorResponse'
+        "500":
+          description: Internal server error
+          schema:
+            $ref: '#/definitions/controller.ErrorResponse'
+      summary: Manage dialogue by ID
+      tags:
+      - dialogues
   /exercises:
     get:
       consumes:
@@ -740,12 +760,12 @@ paths:
     get:
       consumes:
       - application/json
-      description: GET - returns list of lessons (filtered by chapter_id), POST -
-        creates a new lesson
+      description: GET - returns lessons (filtered by course_id), POST - creates a
+        new lesson
       parameters:
-      - description: Chapter ID to filter lessons
+      - description: Course ID to filter lessons
         in: query
-        name: chapter_id
+        name: course_id
         type: string
       - description: New lesson data (for POST)
         in: body
@@ -779,12 +799,12 @@ paths:
     post:
       consumes:
       - application/json
-      description: GET - returns list of lessons (filtered by chapter_id), POST -
-        creates a new lesson
+      description: GET - returns lessons (filtered by course_id), POST - creates a
+        new lesson
       parameters:
-      - description: Chapter ID to filter lessons
+      - description: Course ID to filter lessons
         in: query
-        name: chapter_id
+        name: course_id
         type: string
       - description: New lesson data (for POST)
         in: body
@@ -819,8 +839,8 @@ paths:
     delete:
       consumes:
       - application/json
-      description: GET - returns lesson by ID, PUT - updates lesson, DELETE - removes
-        lesson
+      description: GET - returns lesson with ordered dialogues and exercises, PUT
+        - updates lesson, DELETE - removes lesson
       parameters:
       - description: Lesson ID
         in: path
@@ -863,8 +883,8 @@ paths:
     get:
       consumes:
       - application/json
-      description: GET - returns lesson by ID, PUT - updates lesson, DELETE - removes
-        lesson
+      description: GET - returns lesson with ordered dialogues and exercises, PUT
+        - updates lesson, DELETE - removes lesson
       parameters:
       - description: Lesson ID
         in: path
@@ -907,8 +927,8 @@ paths:
     put:
       consumes:
       - application/json
-      description: GET - returns lesson by ID, PUT - updates lesson, DELETE - removes
-        lesson
+      description: GET - returns lesson with ordered dialogues and exercises, PUT
+        - updates lesson, DELETE - removes lesson
       parameters:
       - description: Lesson ID
         in: path

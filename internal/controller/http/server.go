@@ -53,7 +53,7 @@ func (srv *HttpServer) Stop(ctx context.Context) error {
 }
 
 // Service defines the interface for business logic operations.
-// All methods handle CRUD operations for courses, chapters, and lessons.
+// All methods handle CRUD operations for courses, lessons, dialogues, and exercises.
 type Service interface {
 	// Course operations
 	ReadCourses(context.Context) ([]models.Course, error)
@@ -62,19 +62,19 @@ type Service interface {
 	ReadCourse(context.Context, string) (models.Course, error)
 	DeleteCourse(context.Context, string) error
 
-	// Chapter operations
-	ReadChapters(context.Context, string) ([]models.Chapter, error)
-	CreateChapter(context.Context, models.Chapter) (models.Chapter, error)
-	UpdateChapter(context.Context, models.Chapter) (models.Chapter, error)
-	ReadChapter(context.Context, string) (models.Chapter, error)
-	DeleteChapter(context.Context, string) error
-
 	// Lesson operations
 	ReadLessons(context.Context, string) ([]models.Lesson, error)
 	CreateLesson(context.Context, models.Lesson) (models.Lesson, error)
 	UpdateLesson(context.Context, models.Lesson) (models.Lesson, error)
 	ReadLesson(context.Context, string) (models.Lesson, error)
 	DeleteLesson(context.Context, string) error
+
+	// Dialogue operations
+	ReadDialogues(context.Context, string) ([]models.Dialogue, error)
+	CreateDialogue(context.Context, models.Dialogue) (models.Dialogue, error)
+	UpdateDialogue(context.Context, models.Dialogue) (models.Dialogue, error)
+	ReadDialogue(context.Context, string) (models.Dialogue, error)
+	DeleteDialogue(context.Context, string) error
 
 	// Exercise operations
 	ReadExercises(context.Context, string) ([]models.Exercise, error)
@@ -109,13 +109,13 @@ func WithServer(port string) func(*HttpServer) {
 		router.Handle("/courses", srv.CoursesHandler()).Methods("GET", "POST")
 		router.Handle("/courses/{course_id}", srv.CourseHandler()).Methods("GET", "PUT", "DELETE")
 
-		// Chapter routes
-		router.Handle("/chapters", srv.ChaptersHandler()).Methods("GET", "POST")
-		router.Handle("/chapters/{chapter_id}", srv.ChapterHandler()).Methods("GET", "PUT", "DELETE")
-
 		// Lesson routes
 		router.Handle("/lessons", srv.LessonsHandler()).Methods("GET", "POST")
 		router.Handle("/lessons/{lesson_id}", srv.LessonHandler()).Methods("GET", "PUT", "DELETE")
+
+		// Dialogue routes
+		router.Handle("/dialogues", srv.DialoguesHandler()).Methods("GET", "POST")
+		router.Handle("/dialogues/{dialogue_id}", srv.DialogueHandler()).Methods("GET", "PUT", "DELETE")
 
 		// Exercise routes
 		router.Handle("/exercises", srv.ExercisesHandler()).Methods("GET", "POST")

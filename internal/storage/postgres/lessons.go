@@ -9,30 +9,30 @@ import (
 	"github.com/jackc/pgx/v5"
 )
 
-func (s *Storage) SelectLessons(ctx context.Context, chapterID string) ([]models.Lesson, error) {
+func (s *Storage) SelectLessons(ctx context.Context, courseID string) ([]models.Lesson, error) {
 	var rows pgx.Rows
 	var err error
 
 	query := `
 		SELECT
 			l.id,
-			COALESCE(l.chapter_id, '') AS chapter_id,
+			l.course_id,
 			l.title,
-			COALESCE(l.text, '') AS text,
+			l.description,
 			l."position",
 			l.updated
 		FROM
 			courses.lessons l
 	`
 
-	if chapterID != "" {
-		query += ` WHERE l.chapter_id = $1`
+	if courseID != "" {
+		query += ` WHERE l.course_id = $1`
 	}
 
-	query += ` ORDER BY l."position" ASC`
+	query += ` ORDER BY l."position" ASC, l.id ASC`
 
-	if chapterID != "" {
-		rows, err = s.psql.Query(ctx, query, chapterID)
+	if courseID != "" {
+		rows, err = s.psql.Query(ctx, query, courseID)
 	} else {
 		rows, err = s.psql.Query(ctx, query)
 	}
@@ -41,15 +41,15 @@ func (s *Storage) SelectLessons(ctx context.Context, chapterID string) ([]models
 	}
 	defer rows.Close()
 
-	var lessons []models.Lesson
+	lessons := make([]models.Lesson, 0)
 	for rows.Next() {
 		var lesson models.Lesson
 
 		if err := rows.Scan(
 			&lesson.ID,
-			&lesson.Chapter,
+			&lesson.Course,
 			&lesson.Title,
-			&lesson.Text,
+			&lesson.Description,
 			&lesson.Position,
 			&lesson.Updated,
 		); err != nil {
@@ -70,9 +70,9 @@ func (s *Storage) SelectLesson(ctx context.Context, lessonID string) (models.Les
 	query := `
 		SELECT
 			l.id,
-			COALESCE(l.chapter_id, '') AS chapter_id,
+			l.course_id,
 			l.title,
-			COALESCE(l.text, '') AS text,
+			l.description,
 			l."position",
 			l.updated
 		FROM
@@ -84,9 +84,9 @@ func (s *Storage) SelectLesson(ctx context.Context, lessonID string) (models.Les
 	var lesson models.Lesson
 	err := s.psql.QueryRow(ctx, query, lessonID).Scan(
 		&lesson.ID,
-		&lesson.Chapter,
+		&lesson.Course,
 		&lesson.Title,
-		&lesson.Text,
+		&lesson.Description,
 		&lesson.Position,
 		&lesson.Updated,
 	)
@@ -97,88 +97,86 @@ func (s *Storage) SelectLesson(ctx context.Context, lessonID string) (models.Les
 		return models.Lesson{}, fmt.Errorf("select lesson: %w", err)
 	}
 
+	dialogues, err := s.SelectDialogues(ctx, lessonID)
+	if err != nil {
+		return models.Lesson{}, fmt.Errorf("select lesson dialogues: %w", err)
+	}
+	exercises, err := s.SelectExercises(ctx, lessonID)
+	if err != nil {
+		return models.Lesson{}, fmt.Errorf("select lesson exercises: %w", err)
+	}
+
+	lesson.Dialogs = dialogues
+	lesson.Exercises = exercises
+
 	return lesson, nil
 }
 
 func (s *Storage) InsertLesson(ctx context.Context, lesson models.Lesson) (models.Lesson, error) {
 	query := `
-		INSERT INTO courses.lessons (
-			id, chapter_id, title, text, "position"
-		)
+		INSERT INTO courses.lessons (id, course_id, title, description, "position")
 		VALUES (
 			COALESCE(NULLIF($1::text, ''), gen_random_uuid()::text),
-			NULLIF($2::text, ''),
+			$2,
 			$3,
 			$4,
 			$5
 		)
-		RETURNING
-			id,
-			COALESCE(chapter_id, '') AS chapter_id,
-			title,
-			COALESCE(text, '') AS text,
-			"position",
-			updated
+		RETURNING id, course_id, title, description, "position", updated
 	`
 
-	var createdLesson models.Lesson
+	var created models.Lesson
 	err := s.psql.QueryRow(
 		ctx,
 		query,
 		lesson.ID,
-		lesson.Chapter,
+		lesson.Course,
 		lesson.Title,
-		lesson.Text,
+		lesson.Description,
 		lesson.Position,
 	).Scan(
-		&createdLesson.ID,
-		&createdLesson.Chapter,
-		&createdLesson.Title,
-		&createdLesson.Text,
-		&createdLesson.Position,
-		&createdLesson.Updated,
+		&created.ID,
+		&created.Course,
+		&created.Title,
+		&created.Description,
+		&created.Position,
+		&created.Updated,
 	)
 	if err != nil {
 		return models.Lesson{}, fmt.Errorf("insert lesson: %w", err)
 	}
 
-	return createdLesson, nil
+	return created, nil
 }
 
 func (s *Storage) UpdateLesson(ctx context.Context, lesson models.Lesson) (models.Lesson, error) {
 	query := `
 		UPDATE courses.lessons
-		SET chapter_id = NULLIF($1::text, ''),
+		SET course_id = $1,
 			title = $2,
-			text = $3,
+			description = $3,
 			"position" = $4,
 			updated = CURRENT_TIMESTAMP
 		WHERE id = $5
-		RETURNING
-			id,
-			COALESCE(chapter_id, '') AS chapter_id,
-			title,
-			COALESCE(text, '') AS text,
-			"position",
-			updated
+		RETURNING id, course_id, title, description, "position", updated
 	`
 
-	var updatedLesson models.Lesson
+	var updated models.Lesson
 	err := s.psql.QueryRow(
 		ctx,
 		query,
-		lesson.Chapter,
+		lesson.Course,
 		lesson.Title,
-		lesson.Text,
+		lesson.Description,
 		lesson.Position,
 		lesson.ID,
 	).Scan(
-		&updatedLesson.ID,
-		&updatedLesson.Chapter,
-		&updatedLesson.Title,
-		&updatedLesson.Text,
-		&updatedLesson.Position,
-		&updatedLesson.Updated,
+		&updated.ID,
+		&updated.Course,
+		&updated.Title,
+		&updated.Description,
+		&updated.Position,
+		&updated.Updated,
 	)
 	if err != nil {
 		if errors.Is(err, pgx.ErrNoRows) {
@@ -187,7 +185,7 @@ func (s *Storage) UpdateLesson(ctx context.Context, lesson models.Lesson) (model
 		return models.Lesson{}, fmt.Errorf("update lesson: %w", err)
 	}
 
-	return updatedLesson, nil
+	return updated, nil
 }
 
 func (s *Storage) DeleteLesson(ctx context.Context, lessonID string) error {

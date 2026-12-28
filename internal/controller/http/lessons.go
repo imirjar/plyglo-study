@@ -10,11 +10,11 @@ import (
 
 // LessonsHandler handles requests to the lessons collection.
 // @Summary Manage lessons collection
-// @Description GET - returns list of lessons (filtered by chapter_id), POST - creates a new lesson
+// @Description GET - returns lessons (filtered by course_id), POST - creates a new lesson
 // @Tags lessons
 // @Accept json
 // @Produce json
-// @Param chapter_id query string false "Chapter ID to filter lessons"
+// @Param course_id query string false "Course ID to filter lessons"
 // @Param lesson body models.Lesson false "New lesson data (for POST)"
 // @Success 200 {array} models.Lesson "List of lessons"
 // @Success 201 {object} models.Lesson "Created lesson"
@@ -26,18 +26,17 @@ func (srv *HttpServer) LessonsHandler() http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		switch r.Method {
 		case "GET":
-			queryParams := r.URL.Query()
-			chapterID := queryParams.Get("chapter_id")
+			courseID := r.URL.Query().Get("course_id")
 
-			lesson, err := srv.Service.ReadLessons(r.Context(), chapterID)
+			lessons, err := srv.Service.ReadLessons(r.Context(), courseID)
 			if err != nil {
-				http.Error(w, err.Error(), http.StatusInternalServerError)
+				writeServiceError(w, err)
 				return
 			}
 
 			w.Header().Set("Content-Type", "application/json; charset=utf-8")
 			w.WriteHeader(http.StatusOK)
-			if err = json.NewEncoder(w).Encode(lesson); err != nil {
+			if err = json.NewEncoder(w).Encode(lessons); err != nil {
 				http.Error(w, err.Error(), http.StatusInternalServerError)
 				return
 			}
@@ -50,15 +49,15 @@ func (srv *HttpServer) LessonsHandler() http.HandlerFunc {
 			}
 			defer r.Body.Close()
 
-			createdChapter, err := srv.Service.CreateLesson(r.Context(), lesson)
+			created, err := srv.Service.CreateLesson(r.Context(), lesson)
 			if err != nil {
-				http.Error(w, err.Error(), http.StatusInternalServerError)
+				writeServiceError(w, err)
 				return
 			}
 
 			w.Header().Set("Content-Type", "application/json; charset=utf-8")
 			w.WriteHeader(http.StatusCreated)
-			if err = json.NewEncoder(w).Encode(createdChapter); err != nil {
+			if err = json.NewEncoder(w).Encode(created); err != nil {
 				http.Error(w, err.Error(), http.StatusInternalServerError)
 				return
 			}
@@ -68,9 +67,9 @@ func (srv *HttpServer) LessonsHandler() http.HandlerFunc {
 	}
 }
 
-// LessonHandler handles requests to a specific lesson
+// LessonHandler handles requests to a specific lesson.
 // @Summary Manage lesson by ID
-// @Description GET - returns lesson by ID, PUT - updates lesson, DELETE - removes lesson
+// @Description GET - returns lesson with ordered dialogues and exercises, PUT - updates lesson, DELETE - removes lesson
 // @Tags lessons
 // @Accept json
 // @Produce json
@@ -87,14 +86,13 @@ func (srv *HttpServer) LessonsHandler() http.HandlerFunc {
 // @Router /lessons/{lesson_id} [delete]
 func (srv *HttpServer) LessonHandler() http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
-		vars := mux.Vars(r)
-		lessonID := vars["lesson_id"]
+		lessonID := mux.Vars(r)["lesson_id"]
+
 		switch r.Method {
 		case "GET":
-
 			lesson, err := srv.Service.ReadLesson(r.Context(), lessonID)
 			if err != nil {
-				http.Error(w, err.Error(), http.StatusInternalServerError)
+				writeServiceError(w, err)
 				return
 			}
 
@@ -114,22 +112,21 @@ func (srv *HttpServer) LessonHandler() http.HandlerFunc {
 			defer r.Body.Close()
 			lesson.ID = lessonID
 
-			createdCourse, err := srv.Service.UpdateLesson(r.Context(), lesson)
+			updated, err := srv.Service.UpdateLesson(r.Context(), lesson)
 			if err != nil {
-				http.Error(w, err.Error(), http.StatusInternalServerError)
+				writeServiceError(w, err)
 				return
 			}
 
 			w.Header().Set("Content-Type", "application/json; charset=utf-8")
 			w.WriteHeader(http.StatusCreated)
-			if err = json.NewEncoder(w).Encode(createdCourse); err != nil {
+			if err = json.NewEncoder(w).Encode(updated); err != nil {
 				http.Error(w, err.Error(), http.StatusInternalServerError)
 				return
 			}
 		case "DELETE":
-
 			if err := srv.Service.DeleteLesson(r.Context(), lessonID); err != nil {
-				http.Error(w, err.Error(), http.StatusInternalServerError)
+				writeServiceError(w, err)
 				return
 			}
 

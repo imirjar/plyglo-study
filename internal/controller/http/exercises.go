@@ -36,7 +36,7 @@ func (srv *HttpServer) ExercisesHandler() http.HandlerFunc {
 
 			exercises, err := srv.Service.ReadExercises(r.Context(), lessonID)
 			if err != nil {
-				writeExerciseError(w, err)
+				writeServiceError(w, err)
 				return
 			}
 
@@ -57,7 +57,7 @@ func (srv *HttpServer) ExercisesHandler() http.HandlerFunc {
 
 			created, err := srv.Service.CreateExercise(r.Context(), exercise)
 			if err != nil {
-				writeExerciseError(w, err)
+				writeServiceError(w, err)
 				return
 			}
 
@@ -98,7 +98,7 @@ func (srv *HttpServer) ExerciseHandler() http.HandlerFunc {
 		case "GET":
 			exercise, err := srv.Service.ReadExercise(r.Context(), exerciseID)
 			if err != nil {
-				writeExerciseError(w, err)
+				writeServiceError(w, err)
 				return
 			}
 
@@ -120,7 +120,7 @@ func (srv *HttpServer) ExerciseHandler() http.HandlerFunc {
 
 			updated, err := srv.Service.UpdateExercise(r.Context(), exercise)
 			if err != nil {
-				writeExerciseError(w, err)
+				writeServiceError(w, err)
 				return
 			}
 
@@ -132,7 +132,7 @@ func (srv *HttpServer) ExerciseHandler() http.HandlerFunc {
 			}
 		case "DELETE":
 			if err := srv.Service.DeleteExercise(r.Context(), exerciseID); err != nil {
-				writeExerciseError(w, err)
+				writeServiceError(w, err)
 				return
 			}
 
@@ -171,7 +171,7 @@ func (srv *HttpServer) ExerciseCheckHandler() http.HandlerFunc {
 
 		response, err := srv.Service.CheckExercise(r.Context(), exerciseID, req.Answers)
 		if err != nil {
-			writeExerciseError(w, err)
+			writeServiceError(w, err)
 			return
 		}
 
@@ -183,7 +183,7 @@ func (srv *HttpServer) ExerciseCheckHandler() http.HandlerFunc {
 	}
 }
 
-func writeExerciseError(w http.ResponseWriter, err error) {
+func writeServiceError(w http.ResponseWriter, err error) {
 	switch {
 	case errors.Is(err, servicepkg.ErrNotFound):
 		http.Error(w, err.Error(), http.StatusNotFound)

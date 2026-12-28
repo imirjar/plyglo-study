@@ -22,303 +22,6 @@ const docTemplate = `{
     "host": "{{.Host}}",
     "basePath": "{{.BasePath}}",
     "paths": {
-        "/chapters": {
-            "get": {
-                "description": "GET - returns list of chapters (filtered by course_id), POST - creates a new chapter",
-                "consumes": [
-                    "application/json"
-                ],
-                "produces": [
-                    "application/json"
-                ],
-                "tags": [
-                    "chapters"
-                ],
-                "summary": "Manage chapters collection",
-                "parameters": [
-                    {
-                        "type": "string",
-                        "description": "Course ID to filter chapters",
-                        "name": "course_id",
-                        "in": "query"
-                    },
-                    {
-                        "description": "New chapter data (for POST)",
-                        "name": "chapter",
-                        "in": "body",
-                        "schema": {
-                            "$ref": "#/definitions/models.Chapter"
-                        }
-                    }
-                ],
-                "responses": {
-                    "200": {
-                        "description": "List of chapters",
-                        "schema": {
-                            "type": "array",
-                            "items": {
-                                "$ref": "#/definitions/models.Chapter"
-                            }
-                        }
-                    },
-                    "201": {
-                        "description": "Created chapter",
-                        "schema": {
-                            "$ref": "#/definitions/models.Chapter"
-                        }
-                    },
-                    "400": {
-                        "description": "Invalid request format",
-                        "schema": {
-                            "$ref": "#/definitions/controller.ErrorResponse"
-                        }
-                    },
-                    "500": {
-                        "description": "Internal server error",
-                        "schema": {
-                            "$ref": "#/definitions/controller.ErrorResponse"
-                        }
-                    }
-                }
-            },
-            "post": {
-                "description": "GET - returns list of chapters (filtered by course_id), POST - creates a new chapter",
-                "consumes": [
-                    "application/json"
-                ],
-                "produces": [
-                    "application/json"
-                ],
-                "tags": [
-                    "chapters"
-                ],
-                "summary": "Manage chapters collection",
-                "parameters": [
-                    {
-                        "type": "string",
-                        "description": "Course ID to filter chapters",
-                        "name": "course_id",
-                        "in": "query"
-                    },
-                    {
-                        "description": "New chapter data (for POST)",
-                        "name": "chapter",
-                        "in": "body",
-                        "schema": {
-                            "$ref": "#/definitions/models.Chapter"
-                        }
-                    }
-                ],
-                "responses": {
-                    "200": {
-                        "description": "List of chapters",
-                        "schema": {
-                            "type": "array",
-                            "items": {
-                                "$ref": "#/definitions/models.Chapter"
-                            }
-                        }
-                    },
-                    "201": {
-                        "description": "Created chapter",
-                        "schema": {
-                            "$ref": "#/definitions/models.Chapter"
-                        }
-                    },
-                    "400": {
-                        "description": "Invalid request format",
-                        "schema": {
-                            "$ref": "#/definitions/controller.ErrorResponse"
-                        }
-                    },
-                    "500": {
-                        "description": "Internal server error",
-                        "schema": {
-                            "$ref": "#/definitions/controller.ErrorResponse"
-                        }
-                    }
-                }
-            }
-        },
-        "/chapters/{chapter_id}": {
-            "get": {
-                "description": "GET - returns chapter by ID, PUT - updates chapter, DELETE - removes chapter",
-                "consumes": [
-                    "application/json"
-                ],
-                "produces": [
-                    "application/json"
-                ],
-                "tags": [
-                    "chapters"
-                ],
-                "summary": "Manage chapter by ID",
-                "parameters": [
-                    {
-                        "type": "string",
-                        "description": "Chapter ID",
-                        "name": "chapter_id",
-                        "in": "path",
-                        "required": true
-                    },
-                    {
-                        "description": "Updated chapter data (for PUT)",
-                        "name": "chapter",
-                        "in": "body",
-                        "schema": {
-                            "$ref": "#/definitions/models.Chapter"
-                        }
-                    }
-                ],
-                "responses": {
-                    "200": {
-                        "description": "Chapter information",
-                        "schema": {
-                            "$ref": "#/definitions/models.Chapter"
-                        }
-                    },
-                    "201": {
-                        "description": "Updated chapter",
-                        "schema": {
-                            "$ref": "#/definitions/models.Chapter"
-                        }
-                    },
-                    "204": {
-                        "description": "Chapter successfully deleted"
-                    },
-                    "400": {
-                        "description": "Invalid request format",
-                        "schema": {
-                            "$ref": "#/definitions/controller.ErrorResponse"
-                        }
-                    },
-                    "500": {
-                        "description": "Internal server error",
-                        "schema": {
-                            "$ref": "#/definitions/controller.ErrorResponse"
-                        }
-                    }
-                }
-            },
-            "put": {
-                "description": "GET - returns chapter by ID, PUT - updates chapter, DELETE - removes chapter",
-                "consumes": [
-                    "application/json"
-                ],
-                "produces": [
-                    "application/json"
-                ],
-                "tags": [
-                    "chapters"
-                ],
-                "summary": "Manage chapter by ID",
-                "parameters": [
-                    {
-                        "type": "string",
-                        "description": "Chapter ID",
-                        "name": "chapter_id",
-                        "in": "path",
-                        "required": true
-                    },
-                    {
-                        "description": "Updated chapter data (for PUT)",
-                        "name": "chapter",
-                        "in": "body",
-                        "schema": {
-                            "$ref": "#/definitions/models.Chapter"
-                        }
-                    }
-                ],
-                "responses": {
-                    "200": {
-                        "description": "Chapter information",
-                        "schema": {
-                            "$ref": "#/definitions/models.Chapter"
-                        }
-                    },
-                    "201": {
-                        "description": "Updated chapter",
-                        "schema": {
-                            "$ref": "#/definitions/models.Chapter"
-                        }
-                    },
-                    "204": {
-                        "description": "Chapter successfully deleted"
-                    },
-                    "400": {
-                        "description": "Invalid request format",
-                        "schema": {
-                            "$ref": "#/definitions/controller.ErrorResponse"
-                        }
-                    },
-                    "500": {
-                        "description": "Internal server error",
-                        "schema": {
-                            "$ref": "#/definitions/controller.ErrorResponse"
-                        }
-                    }
-                }
-            },
-            "delete": {
-                "description": "GET - returns chapter by ID, PUT - updates chapter, DELETE - removes chapter",
-                "consumes": [
-                    "application/json"
-                ],
-                "produces": [
-                    "application/json"
-                ],
-                "tags": [
-                    "chapters"
-                ],
-                "summary": "Manage chapter by ID",
-                "parameters": [
-                    {
-                        "type": "string",
-                        "description": "Chapter ID",
-                        "name": "chapter_id",
-                        "in": "path",
-                        "required": true
-                    },
-                    {
-                        "description": "Updated chapter data (for PUT)",
-                        "name": "chapter",
-                        "in": "body",
-                        "schema": {
-                            "$ref": "#/definitions/models.Chapter"
-                        }
-                    }
-                ],
-                "responses": {
-                    "200": {
-                        "description": "Chapter information",
-                        "schema": {
-                            "$ref": "#/definitions/models.Chapter"
-                        }
-                    },
-                    "201": {
-                        "description": "Updated chapter",
-                        "schema": {
-                            "$ref": "#/definitions/models.Chapter"
-                        }
-                    },
-                    "204": {
-                        "description": "Chapter successfully deleted"
-                    },
-                    "400": {
-                        "description": "Invalid request format",
-                        "schema": {
-                            "$ref": "#/definitions/controller.ErrorResponse"
-                        }
-                    },
-                    "500": {
-                        "description": "Internal server error",
-                        "schema": {
-                            "$ref": "#/definitions/controller.ErrorResponse"
-                        }
-                    }
-                }
-            }
-        },
         "/courses": {
             "get": {
                 "description": "GET - returns list of all courses, POST - creates a new course",
@@ -591,6 +294,321 @@ const docTemplate = `{
                     },
                     "400": {
                         "description": "Invalid request format",
+                        "schema": {
+                            "$ref": "#/definitions/controller.ErrorResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal server error",
+                        "schema": {
+                            "$ref": "#/definitions/controller.ErrorResponse"
+                        }
+                    }
+                }
+            }
+        },
+        "/dialogues": {
+            "get": {
+                "description": "GET - returns dialogues (filtered by lesson_id), POST - creates a new dialogue",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "dialogues"
+                ],
+                "summary": "Manage dialogues collection",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Lesson ID to filter dialogues",
+                        "name": "lesson_id",
+                        "in": "query"
+                    },
+                    {
+                        "description": "New dialogue data (for POST)",
+                        "name": "dialogue",
+                        "in": "body",
+                        "schema": {
+                            "$ref": "#/definitions/models.Dialogue"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "List of dialogues",
+                        "schema": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/models.Dialogue"
+                            }
+                        }
+                    },
+                    "201": {
+                        "description": "Created dialogue",
+                        "schema": {
+                            "$ref": "#/definitions/models.Dialogue"
+                        }
+                    },
+                    "400": {
+                        "description": "Invalid request format",
+                        "schema": {
+                            "$ref": "#/definitions/controller.ErrorResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal server error",
+                        "schema": {
+                            "$ref": "#/definitions/controller.ErrorResponse"
+                        }
+                    }
+                }
+            },
+            "post": {
+                "description": "GET - returns dialogues (filtered by lesson_id), POST - creates a new dialogue",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "dialogues"
+                ],
+                "summary": "Manage dialogues collection",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Lesson ID to filter dialogues",
+                        "name": "lesson_id",
+                        "in": "query"
+                    },
+                    {
+                        "description": "New dialogue data (for POST)",
+                        "name": "dialogue",
+                        "in": "body",
+                        "schema": {
+                            "$ref": "#/definitions/models.Dialogue"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "List of dialogues",
+                        "schema": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/models.Dialogue"
+                            }
+                        }
+                    },
+                    "201": {
+                        "description": "Created dialogue",
+                        "schema": {
+                            "$ref": "#/definitions/models.Dialogue"
+                        }
+                    },
+                    "400": {
+                        "description": "Invalid request format",
+                        "schema": {
+                            "$ref": "#/definitions/controller.ErrorResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal server error",
+                        "schema": {
+                            "$ref": "#/definitions/controller.ErrorResponse"
+                        }
+                    }
+                }
+            }
+        },
+        "/dialogues/{dialogue_id}": {
+            "get": {
+                "description": "GET - returns dialogue by ID, PUT - updates dialogue, DELETE - removes dialogue",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "dialogues"
+                ],
+                "summary": "Manage dialogue by ID",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Dialogue ID",
+                        "name": "dialogue_id",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "Updated dialogue data (for PUT)",
+                        "name": "dialogue",
+                        "in": "body",
+                        "schema": {
+                            "$ref": "#/definitions/models.Dialogue"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Dialogue information",
+                        "schema": {
+                            "$ref": "#/definitions/models.Dialogue"
+                        }
+                    },
+                    "201": {
+                        "description": "Updated dialogue",
+                        "schema": {
+                            "$ref": "#/definitions/models.Dialogue"
+                        }
+                    },
+                    "204": {
+                        "description": "Dialogue successfully deleted"
+                    },
+                    "400": {
+                        "description": "Invalid request format",
+                        "schema": {
+                            "$ref": "#/definitions/controller.ErrorResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Dialogue not found",
+                        "schema": {
+                            "$ref": "#/definitions/controller.ErrorResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal server error",
+                        "schema": {
+                            "$ref": "#/definitions/controller.ErrorResponse"
+                        }
+                    }
+                }
+            },
+            "put": {
+                "description": "GET - returns dialogue by ID, PUT - updates dialogue, DELETE - removes dialogue",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "dialogues"
+                ],
+                "summary": "Manage dialogue by ID",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Dialogue ID",
+                        "name": "dialogue_id",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "Updated dialogue data (for PUT)",
+                        "name": "dialogue",
+                        "in": "body",
+                        "schema": {
+                            "$ref": "#/definitions/models.Dialogue"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Dialogue information",
+                        "schema": {
+                            "$ref": "#/definitions/models.Dialogue"
+                        }
+                    },
+                    "201": {
+                        "description": "Updated dialogue",
+                        "schema": {
+                            "$ref": "#/definitions/models.Dialogue"
+                        }
+                    },
+                    "204": {
+                        "description": "Dialogue successfully deleted"
+                    },
+                    "400": {
+                        "description": "Invalid request format",
+                        "schema": {
+                            "$ref": "#/definitions/controller.ErrorResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Dialogue not found",
+                        "schema": {
+                            "$ref": "#/definitions/controller.ErrorResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal server error",
+                        "schema": {
+                            "$ref": "#/definitions/controller.ErrorResponse"
+                        }
+                    }
+                }
+            },
+            "delete": {
+                "description": "GET - returns dialogue by ID, PUT - updates dialogue, DELETE - removes dialogue",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "dialogues"
+                ],
+                "summary": "Manage dialogue by ID",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Dialogue ID",
+                        "name": "dialogue_id",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "Updated dialogue data (for PUT)",
+                        "name": "dialogue",
+                        "in": "body",
+                        "schema": {
+                            "$ref": "#/definitions/models.Dialogue"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Dialogue information",
+                        "schema": {
+                            "$ref": "#/definitions/models.Dialogue"
+                        }
+                    },
+                    "201": {
+                        "description": "Updated dialogue",
+                        "schema": {
+                            "$ref": "#/definitions/models.Dialogue"
+                        }
+                    },
+                    "204": {
+                        "description": "Dialogue successfully deleted"
+                    },
+                    "400": {
+                        "description": "Invalid request format",
+                        "schema": {
+                            "$ref": "#/definitions/controller.ErrorResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Dialogue not found",
                         "schema": {
                             "$ref": "#/definitions/controller.ErrorResponse"
                         }
@@ -980,7 +998,7 @@ const docTemplate = `{
         },
         "/lessons": {
             "get": {
-                "description": "GET - returns list of lessons (filtered by chapter_id), POST - creates a new lesson",
+                "description": "GET - returns lessons (filtered by course_id), POST - creates a new lesson",
                 "consumes": [
                     "application/json"
                 ],
@@ -994,8 +1012,8 @@ const docTemplate = `{
                 "parameters": [
                     {
                         "type": "string",
-                        "description": "Chapter ID to filter lessons",
-                        "name": "chapter_id",
+                        "description": "Course ID to filter lessons",
+                        "name": "course_id",
                         "in": "query"
                     },
                     {
@@ -1038,7 +1056,7 @@ const docTemplate = `{
                 }
             },
             "post": {
-                "description": "GET - returns list of lessons (filtered by chapter_id), POST - creates a new lesson",
+                "description": "GET - returns lessons (filtered by course_id), POST - creates a new lesson",
                 "consumes": [
                     "application/json"
                 ],
@@ -1052,8 +1070,8 @@ const docTemplate = `{
                 "parameters": [
                     {
                         "type": "string",
-                        "description": "Chapter ID to filter lessons",
-                        "name": "chapter_id",
+                        "description": "Course ID to filter lessons",
+                        "name": "course_id",
                         "in": "query"
                     },
                     {
@@ -1098,7 +1116,7 @@ const docTemplate = `{
         },
         "/lessons/{lesson_id}": {
             "get": {
-                "description": "GET - returns lesson by ID, PUT - updates lesson, DELETE - removes lesson",
+                "description": "GET - returns lesson with ordered dialogues and exercises, PUT - updates lesson, DELETE - removes lesson",
                 "consumes": [
                     "application/json"
                 ],
@@ -1163,7 +1181,7 @@ const docTemplate = `{
                 }
             },
             "put": {
-                "description": "GET - returns lesson by ID, PUT - updates lesson, DELETE - removes lesson",
+                "description": "GET - returns lesson with ordered dialogues and exercises, PUT - updates lesson, DELETE - removes lesson",
                 "consumes": [
                     "application/json"
                 ],
@@ -1228,7 +1246,7 @@ const docTemplate = `{
                 }
             },
             "delete": {
-                "description": "GET - returns lesson by ID, PUT - updates lesson, DELETE - removes lesson",
+                "description": "GET - returns lesson with ordered dialogues and exercises, PUT - updates lesson, DELETE - removes lesson",
                 "consumes": [
                     "application/json"
                 ],
@@ -1308,29 +1326,6 @@ const docTemplate = `{
                 }
             }
         },
-        "models.Chapter": {
-            "type": "object",
-            "properties": {
-                "course_id": {
-                    "type": "string"
-                },
-                "description": {
-                    "type": "string"
-                },
-                "id": {
-                    "type": "string"
-                },
-                "name": {
-                    "type": "string"
-                },
-                "position": {
-                    "type": "integer"
-                },
-                "updated": {
-                    "type": "string"
-                }
-            }
-        },
         "models.Course": {
             "type": "object",
             "properties": {
@@ -1347,6 +1342,29 @@ const docTemplate = `{
                     "type": "string"
                 },
                 "name": {
+                    "type": "string"
+                },
+                "updated": {
+                    "type": "string"
+                }
+            }
+        },
+        "models.Dialogue": {
+            "type": "object",
+            "properties": {
+                "id": {
+                    "type": "string"
+                },
+                "image_svg": {
+                    "type": "string"
+                },
+                "lesson_id": {
+                    "type": "string"
+                },
+                "position": {
+                    "type": "integer"
+                },
+                "text": {
                     "type": "string"
                 },
                 "updated": {
@@ -1402,17 +1420,29 @@ const docTemplate = `{
         "models.Lesson": {
             "type": "object",
             "properties": {
-                "chapter_id": {
+                "course_id": {
                     "type": "string"
+                },
+                "description": {
+                    "type": "string"
+                },
+                "dialogs": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/models.Dialogue"
+                    }
+                },
+                "exercises": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/models.Exercise"
+                    }
                 },
                 "id": {
                     "type": "string"
                 },
                 "position": {
                     "type": "integer"
-                },
-                "text": {
-                    "type": "string"
                 },
                 "title": {
                     "type": "string"
