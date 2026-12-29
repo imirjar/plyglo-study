@@ -151,7 +151,7 @@ func WithServer(port string) func(*HttpServer) {
 				}
 
 				// Прод-домены
-				return origin == "https://study.plyglo.com" || origin == "https://dashboard.plyglo.com"
+				return origin == "https://study.plyglo.com" || origin == "https://admin.plyglo.com"
 			},
 			AllowedMethods:   []string{"GET", "POST", "PUT", "DELETE", "OPTIONS"},
 			AllowedHeaders:   []string{"Content-Type", "Authorization"},
